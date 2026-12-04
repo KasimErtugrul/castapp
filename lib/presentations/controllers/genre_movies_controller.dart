@@ -41,7 +41,7 @@ class GenreMoviesController extends GetxController {
     errorMessage.value = '';
 
     try {
-      final pageModel = await repository.fetchGenreMovies(genreId, 1);
+      final pageModel = await repository.getMoviesByGenre(genreId, 1);
       _absorb(pageModel);
     } catch (e) {
       errorMessage.value = 'Failed to fetch genre movies: $e';
@@ -62,7 +62,7 @@ class GenreMoviesController extends GetxController {
 
     isLoadingMore.value = true;
     try {
-      final pageModel = await repository.fetchGenreMovies(genreId, _nextPage);
+      final pageModel = await repository.getMoviesByGenre(genreId, _nextPage);
       _absorb(pageModel);
     } catch (e) {
       Get.snackbar(

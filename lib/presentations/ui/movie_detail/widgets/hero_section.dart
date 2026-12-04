@@ -1,5 +1,6 @@
 // lib/presentations/ui/movie_detail/widgets/hero_section.dart
 // Film detayı üst bölümü: backdrop + poster + başlık + meta + puan + türler.
+// Tür kartlarına basınca (onGenreTap verilmişse) o türün filmleri açılır.
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/theme_extensions.dart';
@@ -14,6 +15,7 @@ class MovieHeroSection extends StatelessWidget {
     required this.heroTitleKey,
     required this.primaryCert,
     this.onWatchTrailer,
+    this.onGenreTap,
   });
 
   final MovieDetailModel movie;
@@ -21,6 +23,10 @@ class MovieHeroSection extends StatelessWidget {
   final Key? heroTitleKey;
   final String? primaryCert;
   final VoidCallback? onWatchTrailer;
+
+  /// Verilirse tür kartına basınca bu callback çağrılır (tür filmleri
+  /// sayfasına geçiş). id'si olmayan tür kartları tıklanamaz.
+  final void Function(Genre genre)? onGenreTap;
 
   @override
   Widget build(BuildContext context) {
@@ -242,24 +248,44 @@ class MovieHeroSection extends StatelessWidget {
                     spacing: 8,
                     runSpacing: 8,
                     children: genres.map((g) {
-                      return Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 5,
-                        ),
-                        decoration: BoxDecoration(
-                          color: context.scheme.surfaceContainerLow,
-                          borderRadius: BorderRadius.circular(999),
-                          border: Border.all(
-                            color: context.scheme.outlineVariant.withValues(alpha: 0.60),
+                      final canTap = g.id != null && onGenreTap != null;
+                      return Material(
+                        color: context.scheme.surfaceContainerLow,
+                        shape: StadiumBorder(
+                          side: BorderSide(
+                            color: context.scheme.outlineVariant
+                                .withValues(alpha: 0.60),
                           ),
                         ),
-                        child: Text(
-                          g.name ?? '—',
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: context.scheme.onSurface,
+                        child: InkWell(
+                          customBorder: const StadiumBorder(),
+                          onTap: canTap ? () => onGenreTap!(g) : null,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 5,
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  g.name ?? '—',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: context.scheme.onSurface,
+                                  ),
+                                ),
+                                if (canTap) ...[
+                                  const SizedBox(width: 3),
+                                  Icon(
+                                    Icons.arrow_outward,
+                                    size: 11,
+                                    color: context.scheme.onSurfaceVariant,
+                                  ),
+                                ],
+                              ],
+                            ),
                           ),
                         ),
                       );

@@ -11,6 +11,12 @@ class MovieDetailController extends GetxController {
 
   MovieDetailController(this._personListRepository);
 
+  /// Film başına ayrı controller örneği için GetX tag'i.
+  /// Her film detay sayfası kendi id'sine ait controller'ı bulur; böylece
+  /// A filminden B filmine geçerken B'nin verisi boş başlar ve ekranda
+  /// yükleme göstergesi görünür, A'nın verisi asla gösterilmez.
+  static String tagFor(int movieId) => 'movieDetail_$movieId';
+
   final Rx<MovieDetailModel?> movieDetail = Rx<MovieDetailModel?>(null);
   final RxBool isLoading = false.obs;
   final RxString errorMessage = ''.obs;

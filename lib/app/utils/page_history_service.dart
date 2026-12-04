@@ -264,6 +264,8 @@ class PageHistoryService extends GetxService {
         return 'Resim Galerisi';
       case '/movieCollection':
         return 'Film Serisi';
+      case '/genreMovies':
+        return 'Tür Filmleri';
       case '/anonPage':
         return 'Galeri';
       default:

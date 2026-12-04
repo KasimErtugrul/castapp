@@ -36,8 +36,6 @@ abstract class RemoteDatasource {
     int collectionId,
   );
 
-  Future<GenreMoviesModel> fetchGenreMovies(int genreId, int page);
-
   /// Filmin tüm dillerdeki videoları (orijinal dil + tr + en + dilsiz).
   Future<MovieDetailVideosAllLangVideosModel> getMovieDetailsAllLangVideos(
     int movieId, {
@@ -52,6 +50,9 @@ abstract class RemoteDatasource {
     List<int> personIds, {
     int limit = 50,
   });
+
+  /// Bir türün filmleri, TMDB discover/movie?with_genres ile sayfa sayfa.
+  Future<GenreMoviesModel> getMoviesByGenre(int genreId, int page);
 }
 
 class RemoteDatasourceImpl extends RemoteDatasource {
@@ -239,21 +240,6 @@ class RemoteDatasourceImpl extends RemoteDatasource {
   }
 
   @override
-  Future<GenreMoviesModel> fetchGenreMovies(int genreId, int page) async {
-    try {
-      var result = await TmdbConfig.tmdbWithCustomLogs.v3.discover.getMovies(
-        withGenres: genreId.toString(),
-        page: page,
-      );
-      return GenreMoviesModel.fromJson(result as Map<String, dynamic>);
-    } catch (e, stackTrace) {
-      throw Exception(
-        'Failed to fetch genre movies: $e Stack trace: $stackTrace',
-      );
-    }
-  }
-
-  @override
   Future<List<PersonSearchModel>> searchPeople(
     String query, {
     int limit = 10,
@@ -279,20 +265,13 @@ class RemoteDatasourceImpl extends RemoteDatasource {
     }
   }
 
-  /// TMDB discover/movie tek sayfa isteği. 429'da bir kez bekleyip tekrar dener.
-  Future<Map<String, dynamic>> _fetchDiscoverMoviesPage(
-    String withPeople,
+  /// TMDB discover/movie ortak isteği. 429'da bir kez bekleyip tekrar dener.
+  Future<Map<String, dynamic>> _getDiscoverJson(
+    Map<String, String> queryParameters,
     int page,
   ) async {
     final uri = Uri.parse('${TmdbConfig.baseUrl}/discover/movie').replace(
-      queryParameters: {
-        'with_people': withPeople, // virgül = AND, pipe (|) = OR
-        'language': TmdbConfig.language,
-        'sort_by': 'popularity.desc',
-        'include_adult': 'false',
-        'include_video': 'false',
-        'page': '$page',
-      },
+      queryParameters: queryParameters,
     );
 
     for (var attempt = 0; attempt < 2; attempt++) {
@@ -324,6 +303,41 @@ class RemoteDatasourceImpl extends RemoteDatasource {
     }
 
     throw Exception('TMDB discover isteği başarısız (sayfa $page)');
+  }
+
+  /// Kişilere göre discover tek sayfa isteği.
+  Future<Map<String, dynamic>> _fetchDiscoverMoviesPage(
+    String withPeople,
+    int page,
+  ) {
+    return _getDiscoverJson({
+      'with_people': withPeople, // virgül = AND, pipe (|) = OR
+      'language': TmdbConfig.language,
+      'sort_by': 'popularity.desc',
+      'include_adult': 'false',
+      'include_video': 'false',
+      'page': '$page',
+    }, page);
+  }
+
+  @override
+  Future<GenreMoviesModel> getMoviesByGenre(int genreId, int page) async {
+    try {
+      final data = await _getDiscoverJson({
+        'with_genres': '$genreId',
+        'language': TmdbConfig.language,
+        'sort_by': 'popularity.desc',
+        'include_adult': 'false',
+        'include_video': 'false',
+        'page': '$page',
+      }, page);
+
+      return GenreMoviesModel.fromJson(data);
+    } catch (e, stackTrace) {
+      throw Exception(
+        'Failed to fetch genre movies: $e Stack trace: $stackTrace',
+      );
+    }
   }
 
   @override

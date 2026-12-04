@@ -60,18 +60,43 @@ class _MovieDetailPageState extends State<MovieDetailPage> {
 
   MovieDetailController? _controller;
 
+  /// Bu sayfanın film id'sine ait controller'ı bulur. Controller'lar film
+  /// başına ayrı örnek olarak (tag: movieDetail_<id>) kaydedilir; böylece
+  /// A filminden B filmine geçişte B'nin kendi controller'ı kullanılır.
+  MovieDetailController? _resolveController() {
+    final found = _controller;
+    if (found != null) return found;
+
+    final id = widget.movieId;
+    if (id != null && id > 0) {
+      final tag = MovieDetailController.tagFor(id);
+      if (Get.isRegistered<MovieDetailController>(tag: tag)) {
+        return Get.find<MovieDetailController>(tag: tag);
+      }
+    }
+    return null;
+  }
+
   @override
   void initState() {
     super.initState();
     _scrollController.addListener(_onScroll);
 
-    if (Get.isRegistered<MovieDetailController>()) {
-      _controller = Get.find<MovieDetailController>();
-      final id = widget.movieId;
-      if (id != null && id > 0 && _controller!.movieDetail.value?.id != id) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          _controller?.fetchMovieDetails(id);
-        });
+    final id = widget.movieId;
+    if (id != null && id > 0) {
+      final tag = MovieDetailController.tagFor(id);
+      if (Get.isRegistered<MovieDetailController>(tag: tag)) {
+        final controller = Get.find<MovieDetailController>(tag: tag);
+        _controller = controller;
+
+        // Bu filme ait veri henüz yoksa isteği initState içinde başlat.
+        // isLoading ilk build'den önce true olur; böylece ekranda en
+        // baştan itibaren CircularProgressIndicator görünür ve başka bir
+        // filmin (önceki sayfanın) verisi asla gösterilmez.
+        if (controller.movieDetail.value == null &&
+            !controller.isLoading.value) {
+          controller.fetchMovieDetails(id);
+        }
       }
     }
   }
@@ -185,11 +210,7 @@ class _MovieDetailPageState extends State<MovieDetailPage> {
 
   @override
   Widget build(BuildContext context) {
-    final controller =
-        _controller ??
-        (Get.isRegistered<MovieDetailController>()
-            ? Get.find<MovieDetailController>()
-            : null);
+    final controller = _resolveController();
 
     if (controller == null) {
       return Scaffold(

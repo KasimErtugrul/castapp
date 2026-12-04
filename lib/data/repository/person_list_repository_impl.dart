@@ -111,9 +111,9 @@ class PersonListRepositoryImpl implements PersonListRepository {
   }
 
   @override
-  Future<GenreMoviesModel> fetchGenreMovies(int genreId, int page) {
+  Future<GenreMoviesModel> getMoviesByGenre(int genreId, int page) async {
     try {
-      return remoteDatasource.fetchGenreMovies(genreId, page);
+      return await remoteDatasource.getMoviesByGenre(genreId, page);
     } catch (e) {
       throw Exception('Failed to fetch genre movies: $e');
     }

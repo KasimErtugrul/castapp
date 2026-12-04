@@ -31,6 +31,7 @@ class MovieDetailBody extends StatelessWidget {
     this.onExploreCollection,
     this.onOpenExternalUrl,
     this.onPlayVideo,
+    this.onGenreTap,
   });
 
   final MovieDetailModel movie;
@@ -55,6 +56,9 @@ class MovieDetailBody extends StatelessWidget {
   final void Function(MovieDetailResult video)? onPlayVideo;
   final void Function(Cast person) onPersonTap;
 
+  /// Verilirse tür kartına basınca tür filmleri sayfası açılır.
+  final void Function(Genre genre)? onGenreTap;
+
   @override
   Widget build(BuildContext context) {
     final castList = movie.credits?.cast ?? const <Cast>[];
@@ -78,6 +82,7 @@ class MovieDetailBody extends StatelessWidget {
           heroTitleKey: heroTitleKey,
           primaryCert: findPrimaryCertification(releaseGroups),
           onWatchTrailer: onWatchTrailer,
+          onGenreTap: onGenreTap,
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),

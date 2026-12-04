@@ -40,5 +40,6 @@ abstract class PersonListRepository {
     int collectionId,
   );
 
-    Future<GenreMoviesModel> fetchGenreMovies(int genreId, int page);
+  /// Bir türün filmleri, TMDB discover ile sayfa sayfa (20'li).
+  Future<GenreMoviesModel> getMoviesByGenre(int genreId, int page);
 }

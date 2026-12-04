@@ -2,7 +2,9 @@ import 'package:get/get.dart';
 
 import '../../presentations/controllers/common_titles_controller.dart';
 import '../../presentations/controllers/movie_collection_controller.dart';
+import '../../presentations/controllers/genre_movies_controller.dart';
 import '../../presentations/ui/common_titles/common_titles_page.dart';
+import '../../presentations/ui/genre_movies/genre_movies_page.dart';
 import '../../presentations/ui/home/home_page.dart';
 import '../../presentations/ui/movie_collection/movie_collection_page.dart';
 import '../../presentations/ui/movie_detail/movie_detail_page.dart';
@@ -55,6 +57,19 @@ class AppPages {
         if (!Get.isRegistered<MovieCollectionController>()) {
           Get.lazyPut<MovieCollectionController>(
             () => MovieCollectionController(repository: Get.find()),
+          );
+        }
+      }),
+    ),
+    GetPage(
+      name: AppRoutes.genreMovies,
+      page: () => GenreMoviesPage(
+        genreId: int.tryParse(Get.parameters['genreId'] ?? '') ?? 0,
+      ),
+      binding: BindingsBuilder(() {
+        if (!Get.isRegistered<GenreMoviesController>()) {
+          Get.lazyPut<GenreMoviesController>(
+            () => GenreMoviesController(repository: Get.find()),
           );
         }
       }),
