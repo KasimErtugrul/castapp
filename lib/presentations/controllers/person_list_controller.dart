@@ -217,6 +217,8 @@ class PersonListController extends GetxController {
     }
   }
 
+  
+
   Future<void> fetchNextPageFor(PersonLocalization localization) async {
     final state = stateFor(localization);
     if (!state.isInitialized ||

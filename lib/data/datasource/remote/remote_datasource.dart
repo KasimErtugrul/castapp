@@ -7,6 +7,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../app/tmdb/tmdb_config.dart';
 import '../../models/common_title_model.dart';
+import '../../models/movie_collection_detail_model.dart';
 import '../../models/movie_detail_all_lang_videos_model.dart';
 import '../../models/movie_detail_model.dart';
 import '../../models/person_detail_model.dart';
@@ -29,6 +30,10 @@ abstract class RemoteDatasource {
   Future<PersonDetailModel> getPersonDetails(int personId);
 
   Future<MovieDetailModel> getMovieDetails(int movieId);
+
+  Future<MovieCollectionDetailModel> getMovieCollectionDetails(
+    int collectionId,
+  );
 
   /// Filmin tüm dillerdeki videoları (orijinal dil + tr + en + dilsiz).
   Future<MovieDetailVideosAllLangVideosModel> getMovieDetailsAllLangVideos(
@@ -160,6 +165,23 @@ class RemoteDatasourceImpl extends RemoteDatasource {
     } catch (e, stackTrace) {
       throw Exception(
         'Failed to fetch movie details: $e Stack trace: $stackTrace',
+      );
+    }
+  }
+
+  @override
+  Future<MovieCollectionDetailModel> getMovieCollectionDetails(
+    int collectionId,
+  ) async {
+    try {
+      var result = await TmdbConfig.tmdbWithCustomLogs.v3.collections
+          .getDetails(collectionId, language: TmdbConfig.language);
+      return MovieCollectionDetailModel.fromJson(
+        result as Map<String, dynamic>,
+      );
+    } catch (e, stackTrace) {
+      throw Exception(
+        'Failed to fetch movie collection details: $e Stack trace: $stackTrace',
       );
     }
   }

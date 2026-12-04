@@ -1,6 +1,7 @@
 import '../../domain/repository/person_list_repository.dart';
 import '../datasource/remote/remote_datasource.dart';
 import '../models/common_title_model.dart';
+import '../models/movie_collection_detail_model.dart';
 import '../models/movie_detail_all_lang_videos_model.dart';
 import '../models/movie_detail_model.dart';
 import '../models/person_detail_model.dart';
@@ -94,6 +95,17 @@ class PersonListRepositoryImpl implements PersonListRepository {
       );
     } catch (e) {
       throw Exception('Failed to fetch all lang movie videos: $e');
+    }
+  }
+
+  @override
+  Future<MovieCollectionDetailModel> getMovieCollectionDetails(
+    int collectionId,
+  ) async {
+    try {
+      return await remoteDatasource.getMovieCollectionDetails(collectionId);
+    } catch (e) {
+      throw Exception('Failed to fetch movie collection details: $e');
     }
   }
 }
