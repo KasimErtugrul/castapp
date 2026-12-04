@@ -1,0 +1,29 @@
+import '../../data/datasource/remote/remote_datasource.dart';
+import '../../data/models/common_title_model.dart';
+import '../../data/models/movie_detail_model.dart';
+import '../../data/models/person_detail_model.dart';
+import '../../data/models/person_list_model.dart';
+import '../../data/models/person_search_model.dart';
+
+abstract class PersonListRepository {
+  Future<List<PersonListModel>> getPersonList(
+    PersonLocalization localization,
+    int page,
+    int pageSize, {
+    int seedNonce = 0,
+  });
+
+  Future<void> markPeopleSeen(List<int> personIds);
+
+  Future<PersonDetailModel> getPersonDetails(int personId);
+
+  Future<MovieDetailModel> getMovieDetails(int movieId);
+
+  Future<List<PersonSearchModel>> searchPeople(String query, {int limit = 10});
+
+  /// Seçilen kişilerin hepsinin birlikte yer aldığı filmler.
+  Future<List<CommonTitleModel>> findCommonTitles(
+    List<int> personIds, {
+    int limit = 50,
+  });
+}
