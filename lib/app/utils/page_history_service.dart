@@ -262,6 +262,8 @@ class PageHistoryService extends GetxService {
         return 'Ortak Yapımlar';
       case '/imageGallery':
         return 'Resim Galerisi';
+      case '/movieCollection':
+        return 'Film Serisi';
       case '/anonPage':
         return 'Galeri';
       default:

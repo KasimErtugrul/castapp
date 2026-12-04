@@ -1,8 +1,10 @@
 import 'package:get/get.dart';
 
 import '../../presentations/controllers/common_titles_controller.dart';
+import '../../presentations/controllers/movie_collection_controller.dart';
 import '../../presentations/ui/common_titles/common_titles_page.dart';
 import '../../presentations/ui/home/home_page.dart';
+import '../../presentations/ui/movie_collection/movie_collection_page.dart';
 import '../../presentations/ui/movie_detail/movie_detail_page.dart';
 import '../../presentations/ui/person_detail/person_detail_page.dart';
 import '../../presentations/ui/video_player/video_player_page.dart';
@@ -42,6 +44,20 @@ class AppPages {
         movieId: int.tryParse(Get.parameters['movieId'] ?? '') ?? 0,
       ),
       binding: MovieDetailBindings(),
+    ),
+    GetPage(
+      name: AppRoutes.movieCollection,
+      page: () => MovieCollectionPage(
+        collectionId:
+            int.tryParse(Get.parameters['collectionId'] ?? '') ?? 0,
+      ),
+      binding: BindingsBuilder(() {
+        if (!Get.isRegistered<MovieCollectionController>()) {
+          Get.lazyPut<MovieCollectionController>(
+            () => MovieCollectionController(repository: Get.find()),
+          );
+        }
+      }),
     ),
     GetPage(
       name: AppRoutes.videoPlayer,

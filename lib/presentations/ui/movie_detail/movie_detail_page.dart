@@ -1,6 +1,7 @@
 // lib/presentations/ui/movie_detail/movie_detail_page.dart
 // Film detayı sayfası: kaydırma dinleyicisi, dinamik app bar ve gövde.
 // Video kartlarına basınca uygulama içi oynatıcı sayfası açılır.
+// "Seriyi Gör"e basınca film serisi (koleksiyon) sayfası açılır.
 // App bar'daki katman butonu "Açık Sayfalar" (recents) panelini açar.
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -32,6 +33,9 @@ class MovieDetailPage extends StatefulWidget {
   final VoidCallback? onShare;
   final VoidCallback? onBookmark;
   final VoidCallback? onWatchTrailer;
+
+  /// Verilirse "Seriyi Gör"e basınca bu callback çağrılır. Verilmezse
+  /// varsayılan olarak film serisi (koleksiyon) sayfasına gidilir.
   final void Function(int collectionId, String? collectionName)?
   onExploreCollection;
   final void Function(String url, String label)? onOpenExternalUrl;
@@ -111,6 +115,25 @@ class _MovieDetailPageState extends State<MovieDetailPage> {
     Get.toNamed(
       '${AppRoutes.personDetail}?personId=$personId',
       arguments: {'personId': personId, 'name': personName},
+    );
+  }
+
+  /// "Seriyi Gör"e basıldığında film serisi (koleksiyon) sayfasına gider.
+  /// Koleksiyon id + ad taşınır; hangi filmden gelindiği de argümanla
+  /// gider ki seri sayfasında o film "BU FİLM" rozetiyle vurgulansın.
+  void _handleExploreCollection(int collectionId, String? collectionName) {
+    if (widget.onExploreCollection != null) {
+      widget.onExploreCollection!(collectionId, collectionName);
+      return;
+    }
+
+    Get.toNamed(
+      '${AppRoutes.movieCollection}?collectionId=$collectionId',
+      arguments: <String, Object?>{
+        'collectionId': collectionId,
+        'name': collectionName,
+        'fromMovieId': widget.movieId,
+      },
     );
   }
 
@@ -242,7 +265,7 @@ class _MovieDetailPageState extends State<MovieDetailPage> {
                 onReleaseCountryChanged: (idx) =>
                     setState(() => _selectedReleaseCountryIndex = idx),
                 onWatchTrailer: widget.onWatchTrailer,
-                onExploreCollection: widget.onExploreCollection,
+                onExploreCollection: _handleExploreCollection,
                 onOpenExternalUrl: widget.onOpenExternalUrl,
                 onPlayVideo: (video) =>
                     _handleVideoPlay(controller, video, displayTitle),
