@@ -20,9 +20,11 @@ abstract class PersonListRepository {
 
   Future<MovieDetailModel> getMovieDetails(int movieId);
 
+  /// Filmin tüm dillerdeki videoları (orijinal dil + tr + en + dilsiz).
   Future<MovieDetailVideosAllLangVideosModel> getMovieDetailsAllLangVideos(
-    int movieId,
-  );
+    int movieId, {
+    String? originalLanguage,
+  });
 
   Future<List<PersonSearchModel>> searchPeople(String query, {int limit = 10});
 

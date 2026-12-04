@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:get/get.dart';
 
 import '../../data/models/movie_detail_all_lang_videos_model.dart';
@@ -25,6 +27,14 @@ class MovieDetailController extends GetxController {
     try {
       final details = await _personListRepository.getMovieDetails(movieId);
       movieDetail.value = details;
+      // Ana detay geldikten sonra diğer dillerdeki videoları da iste;
+      // bu istek ana yükleme göstergesini bloklamaz (arka planda tamamlanır).
+      unawaited(
+        fetchMovieDetailsAllLangVideos(
+          movieId,
+          originalLanguage: details.originalLanguage,
+        ),
+      );
     } catch (e) {
       errorMessage.value = 'Failed to fetch movie details: $e';
     } finally {
@@ -32,13 +42,17 @@ class MovieDetailController extends GetxController {
     }
   }
 
-  Future<void> fetchMovieDetailsAllLangVideos(int movieId) async {
+  Future<void> fetchMovieDetailsAllLangVideos(
+    int movieId, {
+    String? originalLanguage,
+  }) async {
     isAllLangVideosLoading.value = true;
     allLangVideosErrorMessage.value = '';
 
     try {
       final videos = await _personListRepository.getMovieDetailsAllLangVideos(
         movieId,
+        originalLanguage: originalLanguage,
       );
       allLangVideos.value = videos;
     } catch (e) {
@@ -47,5 +61,34 @@ class MovieDetailController extends GetxController {
     } finally {
       isAllLangVideosLoading.value = false;
     }
+  }
+
+  /// Sekmede gösterilecek birleşik video listesi: önce Türkçe videolar
+  /// (detay isteğinden gelenler), ardından diğer dillerdeki videolar
+  /// (aynı video iki listede de varsa tekrar edilmez).
+  List<MovieDetailResult> get combinedVideos {
+    final trVideos =
+        movieDetail.value?.videos?.results ?? const <MovieDetailResult>[];
+    final otherVideos =
+        allLangVideos.value?.results ?? const <MovieDetailResult>[];
+
+    final seen = <String>{};
+    String dedupKey(MovieDetailResult v) =>
+        v.id ?? v.key ?? v.name ?? v.publishedAt?.toIso8601String() ?? '';
+
+    final merged = <MovieDetailResult>[];
+    for (final video in trVideos) {
+      final key = dedupKey(video);
+      if (key.isEmpty || seen.contains(key)) continue;
+      seen.add(key);
+      merged.add(video);
+    }
+    for (final video in otherVideos) {
+      final key = dedupKey(video);
+      if (key.isEmpty || seen.contains(key)) continue;
+      seen.add(key);
+      merged.add(video);
+    }
+    return merged;
   }
 }

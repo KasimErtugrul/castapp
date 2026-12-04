@@ -17,6 +17,7 @@ class MovieDetailBody extends StatelessWidget {
   const MovieDetailBody({
     super.key,
     required this.movie,
+    required this.videos,
     required this.displayTitle,
     required this.heroTitleKey,
     required this.selectedCreditTab,
@@ -32,6 +33,9 @@ class MovieDetailBody extends StatelessWidget {
   });
 
   final MovieDetailModel movie;
+  /// Medya "Videolar" sekmesinde gösterilecek birleşik liste
+  /// (controller.combinedVideos: önce TR, sonra diğer diller).
+  final List<MovieDetailResult> videos;
   final String displayTitle;
   final Key? heroTitleKey;
   final int selectedCreditTab; // 0: Oyuncular, 1: Ekip
@@ -59,7 +63,6 @@ class MovieDetailBody extends StatelessWidget {
     final countries = movie.productionCountries ?? const <ProductionCountry>[];
     final releaseGroups = movie.releaseDates?.results ?? const <Result>[];
     final keywords = movie.keywords?.keywords ?? const <Genre>[];
-    final videos = movie.videos?.results ?? const <MovieDetailResult>[];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -84,12 +84,16 @@ class PersonListRepositoryImpl implements PersonListRepository {
 
   @override
   Future<MovieDetailVideosAllLangVideosModel> getMovieDetailsAllLangVideos(
-    int movieId,
-  ) async {
+    int movieId, {
+    String? originalLanguage,
+  }) async {
     try {
-      return await remoteDatasource.getMovieDetailsAllLangVideos(movieId);
+      return await remoteDatasource.getMovieDetailsAllLangVideos(
+        movieId,
+        originalLanguage: originalLanguage,
+      );
     } catch (e) {
-      throw Exception('Failed to fetch movie details all lang videos: $e');
+      throw Exception('Failed to fetch all lang movie videos: $e');
     }
   }
 }

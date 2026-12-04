@@ -156,6 +156,10 @@ class _MovieDetailPageState extends State<MovieDetailPage> {
                   ? movie.originalTitle!.trim()
                   : 'Adsız Yapım');
 
+        // Önce TR videoları, ardından diğer dillerdekiler; all-lang isteği
+        // arka planda tamamlandıkça Obx listeyi otomatik günceller.
+        final videos = controller.combinedVideos;
+
         return Stack(
           children: [
             SingleChildScrollView(
@@ -163,6 +167,7 @@ class _MovieDetailPageState extends State<MovieDetailPage> {
               padding: const EdgeInsets.only(bottom: 32),
               child: MovieDetailBody(
                 movie: movie,
+                videos: videos,
                 displayTitle: displayTitle,
                 heroTitleKey: _heroTitleKey,
                 selectedCreditTab: _selectedCreditTab,

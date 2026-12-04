@@ -29,9 +29,12 @@ abstract class RemoteDatasource {
   Future<PersonDetailModel> getPersonDetails(int personId);
 
   Future<MovieDetailModel> getMovieDetails(int movieId);
+
+  /// Filmin tüm dillerdeki videoları (orijinal dil + tr + en + dilsiz).
   Future<MovieDetailVideosAllLangVideosModel> getMovieDetailsAllLangVideos(
-    int movieId,
-  );
+    int movieId, {
+    String? originalLanguage,
+  });
 
   Future<List<PersonSearchModel>> searchPeople(String query, {int limit = 10});
 
@@ -163,18 +166,49 @@ class RemoteDatasourceImpl extends RemoteDatasource {
 
   @override
   Future<MovieDetailVideosAllLangVideosModel> getMovieDetailsAllLangVideos(
-    int movieId,
-  ) async {
+    int movieId, {
+    String? originalLanguage,
+  }) async {
     try {
-      var result = await TmdbConfig.tmdbWithCustomLogs.v3.movies.getVideos(
-        movieId,
-      );
+      // TMDB davranışı: videos uç noktası language parametresiyle sadece o
+      // dildeki videoları döndürür; include_video_language verildiğinde ise
+      // video dilleri bu listeyle sınırlanır (language video filtresi için
+      // yok sayılır, en fazla ~5 dil kodu kabul edilir). Wildcard olmadığı
+      // için orijinal dil + tr + en + null (dilsiz) kombinasyonu kullanılır.
+      final videoLanguages = <String>{'tr', 'en', 'null'};
+      final orig = originalLanguage?.trim().toLowerCase();
+      if (orig != null && orig.isNotEmpty && orig != 'tr') {
+        videoLanguages.add(orig);
+      }
+
+      final uri = Uri.parse('${TmdbConfig.baseUrl}/movie/$movieId/videos')
+          .replace(
+            queryParameters: {
+              'include_video_language': videoLanguages.join(','),
+              'language': TmdbConfig.language,
+            },
+          );
+
+      final res = await _http
+          .get(
+            uri,
+            headers: {
+              'Authorization': 'Bearer ${TmdbConfig.readAccessToken}',
+              'accept': 'application/json',
+            },
+          )
+          .timeout(_requestTimeout);
+
+      if (res.statusCode != 200) {
+        throw Exception('TMDB videos request failed: HTTP ${res.statusCode}');
+      }
+
       return MovieDetailVideosAllLangVideosModel.fromJson(
-        result as Map<String, dynamic>,
+        jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>,
       );
     } catch (e, stackTrace) {
       throw Exception(
-        'Failed to fetch movie details: $e Stack trace: $stackTrace',
+        'Failed to fetch all lang movie videos: $e Stack trace: $stackTrace',
       );
     }
   }
