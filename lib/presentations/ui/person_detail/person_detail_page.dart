@@ -1,11 +1,15 @@
 // lib/presentations/ui/person_detail/person_detail_page.dart
 // Kişi detayı sayfası: NestedScrollView + yapışkan TabBar + 3 sekme.
+// App bar'daki katman butonu "Açık Sayfalar" (recents) panelini açar.
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../app/theme/theme_extensions.dart';
+import '../../../app/utils/page_history_service.dart';
 import '../../../data/models/person_detail_model.dart';
 import '../../controllers/person_detail_controller.dart';
+import '../movie_detail/movie_detail_helpers.dart';
+import '../page_stack/page_stack_sheet.dart';
 import 'person_detail_utils.dart';
 import 'widgets/about_tab.dart';
 import 'widgets/credits_tab.dart';
@@ -144,8 +148,28 @@ class PersonDetailContent extends StatelessWidget {
     return departmentLabels[dept] ?? dept;
   }
 
+  /// Bu sayfayı "Açık Sayfalar" paneline kaydeder: kart başlığı = kişi adı,
+  /// kart görseli = profil fotoğrafı.
+  void _registerInHistory(BuildContext context) {
+    if (!Get.isRegistered<PageHistoryService>()) return;
+
+    Get.find<PageHistoryService>().upsertMeta(
+      context,
+      title: _displayName,
+      subtitle: 'Kişi Detayı',
+      imageUrl: movieImageUrl(detail.profilePath, size: 'w185'),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    // "Açık Sayfalar" kartını güncelle (build sırasında RxList'e dokunmamak
+    // için postFrame ile).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!context.mounted) return;
+      _registerInHistory(context);
+    });
+
     final castCount = detail.combinedCredits?.cast?.length ?? 0;
     final crewCount = detail.combinedCredits?.crew?.length ?? 0;
     final mediaCount = detail.images?.profiles?.length ?? 0;
@@ -165,6 +189,11 @@ class PersonDetailContent extends StatelessWidget {
               style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
             ),
             actions: [
+              IconButton(
+                icon: const Icon(Icons.layers_outlined),
+                tooltip: 'Açık sayfalar',
+                onPressed: () => showOpenPagesSheet(context),
+              ),
               if (isRefreshing)
                 const Padding(
                   padding: EdgeInsets.only(right: 16),

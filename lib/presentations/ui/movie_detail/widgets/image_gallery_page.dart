@@ -4,8 +4,10 @@
 // Kaynak kartlardaki Hero(tag: 'media-<file_path>') ile açılış animasyonu
 // yapar (MediaSection içinde açılır).
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 import '../../../../app/theme/theme_extensions.dart';
+import '../../../../app/utils/page_history_service.dart';
 import '../../../../data/models/movie_detail_model.dart';
 import '../movie_detail_helpers.dart';
 
@@ -31,6 +33,9 @@ class ImageGalleryPage extends StatefulWidget {
     return Navigator.of(context).push(
       MaterialPageRoute(
         fullscreenDialog: true,
+        // Route adı: "Açık Sayfalar" (recents) panelinde 'Resim Galerisi'
+        // olarak etiketlenmesi için gerekli.
+        settings: const RouteSettings(name: '/imageGallery'),
         builder: (_) => ImageGalleryPage(
           items: items,
           initialIndex: initialIndex,
@@ -65,6 +70,18 @@ class _ImageGalleryPageState extends State<ImageGalleryPage>
   void initState() {
     super.initState();
     _transformCtrl.addListener(_onTransformChanged);
+
+    // "Açık Sayfalar" (recents) paneline kendi görseliyle kaydol.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !Get.isRegistered<PageHistoryService>()) return;
+      final current = widget.items[_index.clamp(0, widget.items.length - 1)];
+      Get.find<PageHistoryService>().upsertMeta(
+        context,
+        title: widget.title ?? 'Resim Galerisi',
+        subtitle: 'Resim Galerisi',
+        imageUrl: movieImageUrl(current.filePath, size: 'w342'),
+      );
+    });
   }
 
   @override

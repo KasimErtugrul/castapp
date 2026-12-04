@@ -9,6 +9,7 @@ import 'app/bindings/person_list_bindings.dart';
 import 'app/routes/app_pages.dart';
 import 'app/theme/app_theme.dart';
 import 'app/theme/theme_controller.dart';
+import 'app/utils/page_history_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -23,13 +24,27 @@ void main() async {
 
   // Kullanıcının kayıtlı tema tercihini (Sistem / Açık / Koyu) yükle.
 final themeController = await ThemeController.init();
-runApp(MyApp(initialThemeMode: themeController.mode.value));
+
+// "Açık Sayfalar" (recents) servisi: Navigator stack'ini izler.
+final pageHistoryService = Get.put(PageHistoryService(), permanent: true);
+
+runApp(
+  MyApp(
+    initialThemeMode: themeController.mode.value,
+    navigatorObservers: [PageHistoryObserver(pageHistoryService)],
+  ),
+);
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key, this.initialThemeMode = ThemeMode.system});
+  const MyApp({
+    super.key,
+    this.initialThemeMode = ThemeMode.system,
+    this.navigatorObservers = const <NavigatorObserver>[],
+  });
 
   final ThemeMode initialThemeMode;
+  final List<NavigatorObserver> navigatorObservers;
 
   @override
   Widget build(BuildContext context) {
@@ -39,6 +54,7 @@ class MyApp extends StatelessWidget {
       initialBinding: PersonListBindings(),
       initialRoute: AppPages.initial,
       getPages: AppPages.routes,
+      navigatorObservers: navigatorObservers,
       locale: const Locale('tr', 'TR'),
       fallbackLocale: const Locale('en', 'US'),
       supportedLocales: const [

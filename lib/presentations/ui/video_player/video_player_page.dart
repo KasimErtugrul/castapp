@@ -2,6 +2,7 @@
 // Video oynatıcı sayfası: üstte YouTube player, altında aynı filmin
 // diğer videolarının listesi. Listeden bir videoya basınca player
 // o videoya geçer (yeni controller oluşturmadan, loadVideoById ile).
+// App bar'daki katman butonu "Açık Sayfalar" (recents) panelini açar.
 //
 // Beklenen Get.arguments:
 // {
@@ -14,10 +15,11 @@ import 'package:get/get.dart';
 import 'package:youtube_player_iframe/youtube_player_iframe.dart';
 
 import '../../../app/theme/theme_extensions.dart';
+import '../../../app/utils/page_history_service.dart';
 import '../../../data/models/movie_detail_model.dart';
 import '../movie_detail/movie_detail_helpers.dart';
 import '../movie_detail/widgets/videos_section.dart';
-
+import '../page_stack/page_stack_sheet.dart';
 
 class VideoPlayerPage extends StatefulWidget {
   const VideoPlayerPage({super.key});
@@ -42,6 +44,10 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
     if (initialKey != null) {
       _controller = _createController(initialKey);
     }
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _registerInHistory();
+    });
   }
 
   @override
@@ -104,6 +110,20 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
           ? _videos[_selectedIndex]
           : null;
 
+  /// Bu sayfayı "Açık Sayfalar" paneline kaydeder: kart başlığı = film adı,
+  /// kart görseli = oynatılan videonun küçük resmi.
+  void _registerInHistory() {
+    if (!mounted || !Get.isRegistered<PageHistoryService>()) return;
+
+    final current = _currentVideo;
+    Get.find<PageHistoryService>().upsertMeta(
+      context,
+      title: _movieTitle,
+      subtitle: 'Video: ${current?.name ?? 'Oynatıcı'}',
+      imageUrl: (current != null) ? videoThumbUrl(current) : null,
+    );
+  }
+
   // ---------------------------------------------------------------------------
   // Etkileşimler
   // ---------------------------------------------------------------------------
@@ -126,9 +146,14 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
       // İlk seçilen video YouTube dışıysa controller hiç oluşmamış olabilir;
       // artık bir YouTube videosu seçildiği için player'ı oluştur.
       _controller = _createController(key);
-      return;
+    } else {
+      controller.loadVideoById(videoId: key);
     }
-    controller.loadVideoById(videoId: key);
+
+    // Kart metadata'sını yeni videoya göre güncelle.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _registerInHistory();
+    });
   }
 
   // ---------------------------------------------------------------------------
@@ -157,6 +182,13 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
             color: context.scheme.onSurface,
           ),
         ),
+        actions: [
+          IconButton(
+            icon: Icon(Icons.layers_outlined, color: context.scheme.onSurface),
+            tooltip: 'Açık sayfalar',
+            onPressed: () => showOpenPagesSheet(context),
+          ),
+        ],
       ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

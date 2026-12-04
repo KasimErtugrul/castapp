@@ -1,10 +1,13 @@
 // lib/presentations/ui/movie_detail/widgets/media_section.dart
 // "Medya" bölümü: Kareler / Afiş / Logo / Videolar sekmeleri + yatay liste.
+// Kare/Afiş/Logo kartlarına basınca tam ekran ImageGalleryPage açılır
+// (Hero animasyonlu).
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/theme_extensions.dart';
 import '../../../../data/models/movie_detail_model.dart';
 import '../movie_detail_helpers.dart';
+import 'image_gallery_page.dart';
 import 'pill_segment.dart';
 import 'videos_section.dart';
 
@@ -32,6 +35,20 @@ class MovieMediaSection extends StatelessWidget {
   /// Verilirse video kartına basınca harici tarayıcı yerine
   /// uygulama içi oynatıcı sayfası açılır.
   final void Function(MovieDetailResult video)? onPlayVideo;
+
+  /// Seçili görsel sekmesinin galeri başlığı.
+  String get _galleryTitle {
+    switch (selectedTab) {
+      case 0:
+        return 'Kareler';
+      case 1:
+        return 'Afiş';
+      case 2:
+        return 'Logo';
+      default:
+        return 'Galeri';
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -127,63 +144,80 @@ class MovieMediaSection extends StatelessWidget {
                 final score =
                     '★ ${movieFormatDecimal(img.voteAverage, decimals: 1)} (${movieFormatInt(img.voteCount)})';
 
-                return Container(
-                  width: isPoster ? 136 : 256,
-                  decoration: BoxDecoration(
-                    color: context.scheme.surfaceContainerLowest,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: context.scheme.outlineVariant.withValues(alpha: 0.40),
-                    ),
+                return GestureDetector(
+                  // Görsel kartına basınca tam ekran galeri açılır.
+                  onTap: () => ImageGalleryPage.push(
+                    context,
+                    items: activeItems,
+                    initialIndex: index,
+                    title: _galleryTitle,
                   ),
-                  clipBehavior: Clip.antiAlias,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Expanded(
-                        child: url != null
-                            ? Image.network(
-                                url,
-                                fit: isPoster
-                                    ? BoxFit.cover
-                                    : (selectedTab == 2
-                                          ? BoxFit.contain
-                                          : BoxFit.cover),
-                                errorBuilder: (_, _, _) =>
-                                    Container(color: context.scheme.surfaceContainerLow),
-                              )
-                            : Container(color: context.scheme.surfaceContainerLow),
+                  child: Container(
+                    width: isPoster ? 136 : 256,
+                    decoration: BoxDecoration(
+                      color: context.scheme.surfaceContainerLowest,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color:
+                            context.scheme.outlineVariant.withValues(alpha: 0.40),
                       ),
-                      Padding(
-                        padding: const EdgeInsets.all(8),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Flexible(
-                              child: Text(
-                                '$dims$lang',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Expanded(
+                          // Galerideki Hero ile aynı tag: açılışta
+                          // büyüme animasyonu yapar.
+                          child: Hero(
+                            tag: 'media-${img.filePath}',
+                            child: url != null
+                                ? Image.network(
+                                    url,
+                                    fit: isPoster
+                                        ? BoxFit.cover
+                                        : (selectedTab == 2
+                                              ? BoxFit.contain
+                                              : BoxFit.cover),
+                                    errorBuilder: (_, _, _) => Container(
+                                        color:
+                                            context.scheme.surfaceContainerLow),
+                                  )
+                                : Container(
+                                    color: context.scheme.surfaceContainerLow),
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.all(8),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  '$dims$lang',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontFamily: 'monospace',
+                                    fontSize: 11,
+                                    color: context.scheme.onSurfaceVariant,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              Text(
+                                score,
                                 style: TextStyle(
                                   fontFamily: 'monospace',
                                   fontSize: 11,
                                   color: context.scheme.onSurfaceVariant,
                                 ),
                               ),
-                            ),
-                            const SizedBox(width: 6),
-                            Text(
-                              score,
-                              style: TextStyle(
-                                fontFamily: 'monospace',
-                                fontSize: 11,
-                                color: context.scheme.onSurfaceVariant,
-                              ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 );
               },

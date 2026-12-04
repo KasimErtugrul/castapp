@@ -1,11 +1,14 @@
 // lib/presentations/ui/common_titles/common_titles_page.dart
 // Ortak Yapımlar sayfası: kişi arama paneli + ortak yapım sonuçları.
+// App bar'daki katman butonu "Açık Sayfalar" (recents) panelini açar.
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../app/theme/theme_extensions.dart';
+import '../../../app/utils/page_history_service.dart';
 import '../../../data/models/person_search_model.dart';
 import '../../controllers/common_titles_controller.dart';
+import '../page_stack/page_stack_sheet.dart';
 import 'widgets/common_title_card.dart';
 import 'widgets/person_search_panel.dart';
 
@@ -24,6 +27,17 @@ class _CommonTitlesPageState extends State<CommonTitlesPage> {
   void initState() {
     super.initState();
     _controller = Get.find<CommonTitlesController>();
+
+    // "Açık Sayfalar" kartını kaydet (build sırasında RxList'e dokunmamak
+    // için postFrame ile).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !Get.isRegistered<PageHistoryService>()) return;
+      Get.find<PageHistoryService>().upsertMeta(
+        context,
+        title: 'Ortak Yapımlar',
+        subtitle: 'Ortak Yapımlar',
+      );
+    });
   }
 
   @override
@@ -59,6 +73,11 @@ class _CommonTitlesPageState extends State<CommonTitlesPage> {
       appBar: AppBar(
         title: const Text('Ortak Yapımlar'),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.layers_outlined),
+            tooltip: 'Açık sayfalar',
+            onPressed: () => showOpenPagesSheet(context),
+          ),
           Obx(() {
             if (_controller.selectedPeople.isEmpty) {
               return const SizedBox.shrink();

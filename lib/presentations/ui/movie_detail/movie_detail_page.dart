@@ -1,14 +1,18 @@
 // lib/presentations/ui/movie_detail/movie_detail_page.dart
 // Film detayı sayfası: kaydırma dinleyicisi, dinamik app bar ve gövde.
 // Video kartlarına basınca uygulama içi oynatıcı sayfası açılır.
+// App bar'daki katman butonu "Açık Sayfalar" (recents) panelini açar.
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../app/routes/app_routes.dart';
 import '../../../app/theme/theme_extensions.dart';
+import '../../../app/utils/page_history_service.dart';
 import '../../../data/models/movie_detail_model.dart';
 import '../../controllers/movie_detail_controller.dart';
 import '../common/error_view.dart';
+import '../page_stack/page_stack_sheet.dart';
+import 'movie_detail_helpers.dart';
 import 'widgets/movie_detail_body.dart';
 
 class MovieDetailPage extends StatefulWidget {
@@ -139,6 +143,23 @@ class _MovieDetailPageState extends State<MovieDetailPage> {
     );
   }
 
+  /// Bu sayfayı "Açık Sayfalar" paneline kaydeder: kart başlığı = film adı,
+  /// kart görseli = backdrop (yoksa poster).
+  void _registerInHistory(MovieDetailModel movie, String displayTitle) {
+    if (!Get.isRegistered<PageHistoryService>()) return;
+
+    final imageUrl = (movie.backdropPath?.trim().isNotEmpty == true)
+        ? movieImageUrl(movie.backdropPath, size: 'w780')
+        : movieImageUrl(movie.posterPath, size: 'w342');
+
+    Get.find<PageHistoryService>().upsertMeta(
+      context,
+      title: displayTitle,
+      subtitle: 'Film Detayı',
+      imageUrl: imageUrl,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final controller =
@@ -190,6 +211,12 @@ class _MovieDetailPageState extends State<MovieDetailPage> {
             : ((movie.originalTitle?.trim().isNotEmpty == true)
                   ? movie.originalTitle!.trim()
                   : 'Adsız Yapım');
+
+        // "Açık Sayfalar" kartını güncelle (build sırasında RxList'e dokunma-
+        // mak için postFrame ile).
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _registerInHistory(movie, displayTitle);
+        });
 
         // Önce TR videoları, ardından diğer dillerdekiler; all-lang isteği
         // arka planda tamamlandıkça Obx listeyi otomatik günceller.
@@ -285,6 +312,12 @@ class _MovieDetailPageState extends State<MovieDetailPage> {
                   ),
                 ),
               ),
+            ),
+            _HeaderIconButton(
+              icon: Icons.layers_outlined,
+              tooltip: 'Açık sayfalar',
+              solidBg: showSolidBar,
+              onTap: () => showOpenPagesSheet(context),
             ),
             if (widget.onBookmark != null) ...[
               const SizedBox(width: 8),
