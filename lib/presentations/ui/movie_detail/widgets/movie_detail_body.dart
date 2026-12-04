@@ -12,6 +12,7 @@ import 'overview_section.dart';
 import 'production_section.dart';
 import 'release_dates_section.dart';
 import 'tags_links_section.dart';
+import 'videos_section.dart';
 
 class MovieDetailBody extends StatelessWidget {
   const MovieDetailBody({
@@ -59,6 +60,7 @@ class MovieDetailBody extends StatelessWidget {
     final countries = movie.productionCountries ?? const <ProductionCountry>[];
     final releaseGroups = movie.releaseDates?.results ?? const <Result>[];
     final keywords = movie.keywords?.keywords ?? const <Genre>[];
+    final videos = movie.videos?.results ?? const <MovieDetailResult>[];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -100,6 +102,11 @@ class MovieDetailBody extends StatelessWidget {
                 logos: logos,
                 selectedTab: selectedMediaTab,
                 onTabChanged: onMediaTabChanged,
+              ),
+              const SizedBox(height: 24),
+              MovieVideosSection(
+                videos: videos,
+                onOpenExternalUrl: onOpenExternalUrl,
               ),
               const SizedBox(height: 24),
               MovieProductionSection(

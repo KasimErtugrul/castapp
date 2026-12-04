@@ -1,5 +1,6 @@
 import '../../data/datasource/remote/remote_datasource.dart';
 import '../../data/models/common_title_model.dart';
+import '../../data/models/movie_detail_all_lang_videos_model.dart';
 import '../../data/models/movie_detail_model.dart';
 import '../../data/models/person_detail_model.dart';
 import '../../data/models/person_list_model.dart';
@@ -18,6 +19,10 @@ abstract class PersonListRepository {
   Future<PersonDetailModel> getPersonDetails(int personId);
 
   Future<MovieDetailModel> getMovieDetails(int movieId);
+
+  Future<MovieDetailVideosAllLangVideosModel> getMovieDetailsAllLangVideos(
+    int movieId,
+  );
 
   Future<List<PersonSearchModel>> searchPeople(String query, {int limit = 10});
 

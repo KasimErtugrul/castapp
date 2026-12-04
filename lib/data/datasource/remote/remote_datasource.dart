@@ -7,6 +7,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../app/tmdb/tmdb_config.dart';
 import '../../models/common_title_model.dart';
+import '../../models/movie_detail_all_lang_videos_model.dart';
 import '../../models/movie_detail_model.dart';
 import '../../models/person_detail_model.dart';
 import '../../models/person_list_model.dart';
@@ -28,6 +29,9 @@ abstract class RemoteDatasource {
   Future<PersonDetailModel> getPersonDetails(int personId);
 
   Future<MovieDetailModel> getMovieDetails(int movieId);
+  Future<MovieDetailVideosAllLangVideosModel> getMovieDetailsAllLangVideos(
+    int movieId,
+  );
 
   Future<List<PersonSearchModel>> searchPeople(String query, {int limit = 10});
 
@@ -150,6 +154,24 @@ class RemoteDatasourceImpl extends RemoteDatasource {
         appendToResponse: 'credits,external_ids,images,release_dates,videos',
       );
       return MovieDetailModel.fromJson(result as Map<String, dynamic>);
+    } catch (e, stackTrace) {
+      throw Exception(
+        'Failed to fetch movie details: $e Stack trace: $stackTrace',
+      );
+    }
+  }
+
+  @override
+  Future<MovieDetailVideosAllLangVideosModel> getMovieDetailsAllLangVideos(
+    int movieId,
+  ) async {
+    try {
+      var result = await TmdbConfig.tmdbWithCustomLogs.v3.movies.getVideos(
+        movieId,
+      );
+      return MovieDetailVideosAllLangVideosModel.fromJson(
+        result as Map<String, dynamic>,
+      );
     } catch (e, stackTrace) {
       throw Exception(
         'Failed to fetch movie details: $e Stack trace: $stackTrace',

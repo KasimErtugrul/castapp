@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 
+import '../../data/models/movie_detail_all_lang_videos_model.dart';
 import '../../data/models/movie_detail_model.dart';
 import '../../domain/repository/person_list_repository.dart';
 
@@ -12,6 +13,11 @@ class MovieDetailController extends GetxController {
   final RxBool isLoading = false.obs;
   final RxString errorMessage = ''.obs;
 
+  final Rx<MovieDetailVideosAllLangVideosModel?> allLangVideos =
+      Rx<MovieDetailVideosAllLangVideosModel?>(null);
+  final RxBool isAllLangVideosLoading = false.obs;
+  final RxString allLangVideosErrorMessage = ''.obs;
+
   Future<void> fetchMovieDetails(int movieId) async {
     isLoading.value = true;
     errorMessage.value = '';
@@ -23,6 +29,23 @@ class MovieDetailController extends GetxController {
       errorMessage.value = 'Failed to fetch movie details: $e';
     } finally {
       isLoading.value = false;
+    }
+  }
+
+  Future<void> fetchMovieDetailsAllLangVideos(int movieId) async {
+    isAllLangVideosLoading.value = true;
+    allLangVideosErrorMessage.value = '';
+
+    try {
+      final videos = await _personListRepository.getMovieDetailsAllLangVideos(
+        movieId,
+      );
+      allLangVideos.value = videos;
+    } catch (e) {
+      allLangVideosErrorMessage.value =
+          'Failed to fetch movie details all lang videos: $e';
+    } finally {
+      isAllLangVideosLoading.value = false;
     }
   }
 }
