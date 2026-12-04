@@ -147,7 +147,7 @@ class RemoteDatasourceImpl extends RemoteDatasource {
     try {
       var result = await TmdbConfig.tmdbWithCustomLogs.v3.movies.getDetails(
         movieId,
-        appendToResponse: 'credits,external_ids,images,release_dates',
+        appendToResponse: 'credits,external_ids,images,release_dates,videos',
       );
       return MovieDetailModel.fromJson(result as Map<String, dynamic>);
     } catch (e, stackTrace) {
