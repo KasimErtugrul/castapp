@@ -1,5 +1,6 @@
 // lib/presentations/ui/movie_detail/movie_detail_page.dart
 // Film detayı sayfası: kaydırma dinleyicisi, dinamik app bar ve gövde.
+// Video kartlarına basınca uygulama içi oynatıcı sayfası açılır.
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -20,6 +21,7 @@ class MovieDetailPage extends StatefulWidget {
     this.onExploreCollection,
     this.onOpenExternalUrl,
     this.onPersonTap,
+    this.onPlayVideo,
   });
 
   final int? movieId;
@@ -29,6 +31,10 @@ class MovieDetailPage extends StatefulWidget {
   final void Function(int collectionId, String? collectionName)?
   onExploreCollection;
   final void Function(String url, String label)? onOpenExternalUrl;
+
+  /// Verilirse video kartına basınca harici tarayıcı yerine bu callback
+  /// çağrılır. Verilmezse varsayılan olarak oynatıcı sayfasına gidilir.
+  final void Function(MovieDetailResult video)? onPlayVideo;
   final void Function(int personId, String? personName)? onPersonTap;
 
   @override
@@ -101,6 +107,35 @@ class _MovieDetailPageState extends State<MovieDetailPage> {
     Get.toNamed(
       '${AppRoutes.personDetail}?personId=$personId',
       arguments: {'personId': personId, 'name': personName},
+    );
+  }
+
+  /// Video kartına basıldığında oynatıcı sayfasına gider.
+  /// Video listesi ve tıklanan videonun indeksi argüman olarak taşınır;
+  /// oynatıcı sayfasında "Diğer Videolar" listesi bu listeden beslenir.
+  void _handleVideoPlay(
+    MovieDetailController controller,
+    MovieDetailResult video,
+    String movieTitle,
+  ) {
+    if (widget.onPlayVideo != null) {
+      widget.onPlayVideo!(video);
+      return;
+    }
+
+    final videos = controller.combinedVideos;
+    var index = videos.indexWhere(
+      (v) => v.key != null && v.key == video.key && v.site == video.site,
+    );
+    if (index < 0) index = 0;
+
+    Get.toNamed(
+      AppRoutes.videoPlayer,
+      arguments: <String, Object?>{
+        'videos': videos,
+        'initialIndex': index,
+        'movieTitle': movieTitle,
+      },
     );
   }
 
@@ -182,6 +217,8 @@ class _MovieDetailPageState extends State<MovieDetailPage> {
                 onWatchTrailer: widget.onWatchTrailer,
                 onExploreCollection: widget.onExploreCollection,
                 onOpenExternalUrl: widget.onOpenExternalUrl,
+                onPlayVideo: (video) =>
+                    _handleVideoPlay(controller, video, displayTitle),
                 onPersonTap: _handlePersonTap,
               ),
             ),

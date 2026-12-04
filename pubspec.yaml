@@ -43,6 +43,7 @@ dependencies:
   intl: ^0.20.3
   flutter_localizations:
     sdk: flutter
+  youtube_player_iframe: ^6.0.4
 
 dev_dependencies:
   flutter_test:

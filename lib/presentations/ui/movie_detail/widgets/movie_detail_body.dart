@@ -30,6 +30,7 @@ class MovieDetailBody extends StatelessWidget {
     this.onWatchTrailer,
     this.onExploreCollection,
     this.onOpenExternalUrl,
+    this.onPlayVideo,
   });
 
   final MovieDetailModel movie;
@@ -48,6 +49,10 @@ class MovieDetailBody extends StatelessWidget {
   final void Function(int collectionId, String? collectionName)?
   onExploreCollection;
   final void Function(String url, String label)? onOpenExternalUrl;
+
+  /// Verilirse video kartına basınca harici tarayıcı yerine
+  /// uygulama içi oynatıcı sayfası açılır.
+  final void Function(MovieDetailResult video)? onPlayVideo;
   final void Function(Cast person) onPersonTap;
 
   @override
@@ -106,6 +111,7 @@ class MovieDetailBody extends StatelessWidget {
                 selectedTab: selectedMediaTab,
                 onTabChanged: onMediaTabChanged,
                 onOpenExternalUrl: onOpenExternalUrl,
+                onPlayVideo: onPlayVideo,
               ),
               const SizedBox(height: 24),
               MovieProductionSection(

@@ -18,6 +18,7 @@ class MovieMediaSection extends StatelessWidget {
     required this.selectedTab,
     required this.onTabChanged,
     this.onOpenExternalUrl,
+    this.onPlayVideo,
   });
 
   final List<Backdrop> backdrops;
@@ -27,6 +28,10 @@ class MovieMediaSection extends StatelessWidget {
   final int selectedTab; // 0: Kareler, 1: Afiş, 2: Logo, 3: Videolar
   final ValueChanged<int> onTabChanged;
   final void Function(String url, String label)? onOpenExternalUrl;
+
+  /// Verilirse video kartına basınca harici tarayıcı yerine
+  /// uygulama içi oynatıcı sayfası açılır.
+  final void Function(MovieDetailResult video)? onPlayVideo;
 
   @override
   Widget build(BuildContext context) {
@@ -95,6 +100,7 @@ class MovieMediaSection extends StatelessWidget {
                     itemBuilder: (context, index) => VideoCard(
                       video: videos[index],
                       onOpenExternalUrl: onOpenExternalUrl,
+                      onPlayVideo: onPlayVideo,
                     ),
                   ),
                 )
