@@ -1,7 +1,11 @@
 // lib/presentations/ui/person_detail/widgets/credit_card.dart
 // Yapımlar sekmesindeki tek yapım kartı (film/dizi ayrımı, özet aç/kapa).
+// FİLM kartına (oyuncu ya da ekip fark etmez) basınca film detayı sayfası
+// açılır; dizi kartları tıklanabilir değildir (dizi detay sayfası yok).
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
+import '../../../../app/routes/app_routes.dart';
 import '../../../../app/theme/theme_extensions.dart';
 import '../../../../data/models/person_detail_model.dart';
 import '../../common/tag_pill.dart';
@@ -27,6 +31,29 @@ class _PersonCreditCardState extends State<PersonCreditCard> {
     if (mt == 'movie') return false;
     return (_c.name != null && _c.name!.trim().isNotEmpty) &&
         (_c.title == null || _c.title!.trim().isEmpty);
+  }
+
+  /// Kart tıklanabilir mi? Sadece film yapımı ve geçerli bir TMDB id'si
+  /// varsa film detayına gidilebilir.
+  bool get _canOpenMovie {
+    if (_isTv) return false;
+    final id = _c.id;
+    return id != null && id > 0;
+  }
+
+  /// Film kartına basıldığında film detayı sayfasına gider.
+  void _openMovieDetail() {
+    final id = _c.id;
+    if (id == null || id <= 0) return;
+
+    Get.toNamed(
+      '${AppRoutes.movieDetail}?movieId=$id',
+      arguments: <String, Object?>{
+        'movieId': id,
+        'mediaType': 'movie',
+        'title': _displayTitle,
+      },
+    );
   }
 
   String? get _mediaTypeLabel {
@@ -105,161 +132,181 @@ class _PersonCreditCardState extends State<PersonCreditCard> {
         borderRadius: BorderRadius.circular(14),
         side: BorderSide(color: _cardBorderColor),
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
-                  child: SizedBox(
-                    width: 66,
-                    height: 98,
-                    child: TmdbImage(
-                      path: poster,
-                      size: 'w185',
-                      icon: Icons.movie_outlined,
+      child: InkWell(
+        // Film kartına basınca film detayına gider; dizi kartları ve
+        // id'si bilinmeyen kartlar tıklanamaz.
+        onTap: _canOpenMovie ? _openMovieDetail : null,
+        borderRadius: BorderRadius.circular(14),
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: SizedBox(
+                      width: 66,
+                      height: 98,
+                      child: TmdbImage(
+                        path: poster,
+                        size: 'w185',
+                        icon: Icons.movie_outlined,
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            TagPill(
+                              label: widget.entry.isCrew ? 'EKİP' : 'OYUNCU',
+                              bgColor: widget.entry.isCrew
+                                  ? context.appColors.accentBg
+                                  : context.appColors.infoBg,
+                              fgColor: widget.entry.isCrew
+                                  ? context.appColors.accentFg
+                                  : context.appColors.infoFg,
+                            ),
+                            if (_mediaTypeLabel != null) ...[
+                              const SizedBox(width: 6),
+                              TagPill(
+                                label: _mediaTypeLabel!,
+                                bgColor: _isTv
+                                    ? context.appColors.seriesBadgeBg
+                                    : context.appColors.movieBadgeBg,
+                                fgColor: _isTv
+                                    ? context.appColors.seriesBadgeFg
+                                    : context.appColors.movieBadgeFg,
+                              ),
+                            ],
+                            if (_yearText != null) ...[
+                              const Spacer(),
+                              Text(
+                                _yearText!,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                  color: context.scheme.onSurfaceVariant,
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                _displayTitle,
+                                style: const TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                            // Film kartlarında tıklanabilirlik ipucu:
+                            // sağda küçük yönlendirme oku.
+                            if (_canOpenMovie)
+                              Icon(
+                                Icons.chevron_right,
+                                size: 20,
+                                color: context.scheme.onSurfaceVariant,
+                              ),
+                          ],
+                        ),
+                        if (_roleText != null) ...[
+                          const SizedBox(height: 4),
+                          Text(
+                            _roleText!,
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w500,
+                              color: context.scheme.onSurface,
+                            ),
+                          ),
+                        ],
+                        const SizedBox(height: 6),
+                        Wrap(
+                          spacing: 10,
+                          runSpacing: 4,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            if (_ageAtProduction != null)
+                              TagPill(
+                                label: _ageAtProduction!,
+                                bgColor: Theme.of(context)
+                                    .colorScheme
+                                    .primaryContainer,
+                                fgColor: Theme.of(context)
+                                    .colorScheme
+                                    .onPrimaryContainer,
+                              ),
+                            if ((_c.voteAverage ?? 0) > 0)
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.star_rounded,
+                                    size: 16,
+                                    color: context.appColors.star,
+                                  ),
+                                  const SizedBox(width: 2),
+                                  Text(
+                                    _c.voteAverage!.toStringAsFixed(1),
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              if (hasOverview) ...[
+                const SizedBox(height: 8),
+                InkWell(
+                  onTap: () => setState(() => _showOverview = !_showOverview),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
-                        children: [
-                          TagPill(
-                            label: widget.entry.isCrew ? 'EKİP' : 'OYUNCU',
-                            bgColor: widget.entry.isCrew
-                                ? context.appColors.accentBg
-                                : context.appColors.infoBg,
-                            fgColor: widget.entry.isCrew
-                                ? context.appColors.accentFg
-                                : context.appColors.infoFg,
-                          ),
-                          if (_mediaTypeLabel != null) ...[
-                            const SizedBox(width: 6),
-                            TagPill(
-                              label: _mediaTypeLabel!,
-                              bgColor: _isTv
-                                  ? context.appColors.seriesBadgeBg
-                                  : context.appColors.movieBadgeBg,
-                              fgColor: _isTv
-                                  ? context.appColors.seriesBadgeFg
-                                  : context.appColors.movieBadgeFg,
-                            ),
-                          ],
-                          if (_yearText != null) ...[
-                            const Spacer(),
-                            Text(
-                              _yearText!,
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
-                                color: context.scheme.onSurfaceVariant,
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                      const SizedBox(height: 6),
                       Text(
-                        _displayTitle,
-                        style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
+                        overview,
+                        maxLines: _showOverview ? null : 2,
+                        overflow: _showOverview
+                            ? TextOverflow.visible
+                            : TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 13,
+                          height: 1.4,
+                          color: context.scheme.onSurfaceVariant,
                         ),
                       ),
-                      if (_roleText != null) ...[
-                        const SizedBox(height: 4),
-                        Text(
-                          _roleText!,
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w500,
-                            color: context.scheme.onSurface,
-                          ),
+                      const SizedBox(height: 4),
+                      Text(
+                        _showOverview ? 'Özeti gizle' : 'Özeti oku',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: Theme.of(context).colorScheme.primary,
                         ),
-                      ],
-                      const SizedBox(height: 6),
-                      Wrap(
-                        spacing: 10,
-                        runSpacing: 4,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          if (_ageAtProduction != null)
-                            TagPill(
-                              label: _ageAtProduction!,
-                              bgColor: Theme.of(context)
-                                  .colorScheme
-                                  .primaryContainer,
-                              fgColor: Theme.of(context)
-                                  .colorScheme
-                                  .onPrimaryContainer,
-                            ),
-                          if ((_c.voteAverage ?? 0) > 0)
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.star_rounded,
-                                  size: 16,
-                                  color: context.appColors.star,
-                                ),
-                                const SizedBox(width: 2),
-                                Text(
-                                  _c.voteAverage!.toStringAsFixed(1),
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ],
-                            ),
-                        ],
                       ),
                     ],
                   ),
                 ),
               ],
-            ),
-            if (hasOverview) ...[
-              const SizedBox(height: 8),
-              InkWell(
-                onTap: () => setState(() => _showOverview = !_showOverview),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      overview,
-                      maxLines: _showOverview ? null : 2,
-                      overflow: _showOverview
-                          ? TextOverflow.visible
-                          : TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 13,
-                        height: 1.4,
-                        color: context.scheme.onSurfaceVariant,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      _showOverview ? 'Özeti gizle' : 'Özeti oku',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: Theme.of(context).colorScheme.primary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
             ],
-          ],
+          ),
         ),
       ),
     );
