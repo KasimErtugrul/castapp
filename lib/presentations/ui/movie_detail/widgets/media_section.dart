@@ -1,11 +1,12 @@
 // lib/presentations/ui/movie_detail/widgets/media_section.dart
-// "Medya" bölümü: Kareler / Afiş / Logo sekmeleri + yatay görsel listesi.
+// "Medya" bölümü: Kareler / Afiş / Logo / Videolar sekmeleri + yatay liste.
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/theme_extensions.dart';
 import '../../../../data/models/movie_detail_model.dart';
 import '../movie_detail_helpers.dart';
 import 'pill_segment.dart';
+import 'videos_section.dart';
 
 class MovieMediaSection extends StatelessWidget {
   const MovieMediaSection({
@@ -13,15 +14,19 @@ class MovieMediaSection extends StatelessWidget {
     required this.backdrops,
     required this.posters,
     required this.logos,
+    required this.videos,
     required this.selectedTab,
     required this.onTabChanged,
+    this.onOpenExternalUrl,
   });
 
   final List<Backdrop> backdrops;
   final List<Backdrop> posters;
   final List<Backdrop> logos;
-  final int selectedTab; // 0: Kareler, 1: Afiş, 2: Logo
+  final List<MovieDetailResult> videos;
+  final int selectedTab; // 0: Kareler, 1: Afiş, 2: Logo, 3: Videolar
   final ValueChanged<int> onTabChanged;
+  final void Function(String url, String label)? onOpenExternalUrl;
 
   @override
   Widget build(BuildContext context) {
@@ -64,33 +69,40 @@ class MovieMediaSection extends StatelessWidget {
                   selected: selectedTab == 2,
                   onTap: () => onTabChanged(2),
                 ),
+                PillSegment(
+                  label: 'Videolar (${videos.length})',
+                  selected: selectedTab == 3,
+                  onTap: () => onTabChanged(3),
+                ),
               ],
             ),
           ],
         ),
         const SizedBox(height: 12),
-        if (activeItems.isEmpty)
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: context.scheme.surfaceContainerLow,
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Column(
-              children: [
-                Icon(
-                  Icons.image_not_supported,
-                  size: 22,
-                  color: context.scheme.onSurfaceVariant,
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  'Bu kategori için henüz görsel eklenmemiş.',
-                  style: TextStyle(fontSize: 12, color: context.scheme.onSurfaceVariant),
-                ),
-              ],
-            ),
+        if (selectedTab == 3)
+          (videos.isEmpty)
+              ? _buildEmptyBox(
+                  context,
+                  icon: Icons.videocam_outlined,
+                  text: 'Bu film için henüz video eklenmemiş.',
+                )
+              : SizedBox(
+                  height: 186,
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    itemCount: videos.length,
+                    separatorBuilder: (_, _) => const SizedBox(width: 12),
+                    itemBuilder: (context, index) => VideoCard(
+                      video: videos[index],
+                      onOpenExternalUrl: onOpenExternalUrl,
+                    ),
+                  ),
+                )
+        else if (activeItems.isEmpty)
+          _buildEmptyBox(
+            context,
+            icon: Icons.image_not_supported,
+            text: 'Bu kategori için henüz görsel eklenmemiş.',
           )
         else
           SizedBox(
@@ -172,6 +184,34 @@ class MovieMediaSection extends StatelessWidget {
             ),
           ),
       ],
+    );
+  }
+
+  Widget _buildEmptyBox(
+    BuildContext context, {
+    required IconData icon,
+    required String text,
+  }) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: context.scheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        children: [
+          Icon(icon, size: 22, color: context.scheme.onSurfaceVariant),
+          const SizedBox(height: 6),
+          Text(
+            text,
+            style: TextStyle(
+              fontSize: 12,
+              color: context.scheme.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

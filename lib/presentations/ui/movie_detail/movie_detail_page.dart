@@ -41,7 +41,7 @@ class _MovieDetailPageState extends State<MovieDetailPage> {
 
   bool _showAppBarTitle = false;
   int _selectedCreditTab = 0; // 0: Oyuncular, 1: Ekip
-  int _selectedMediaTab = 0; // 0: Kareler, 1: Afiş, 2: Logo
+  int _selectedMediaTab = 0; // 0: Kareler, 1: Afiş, 2: Logo, 3: Videolar
   int _selectedReleaseCountryIndex = 0;
 
   MovieDetailController? _controller;

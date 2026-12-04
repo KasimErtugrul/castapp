@@ -12,7 +12,6 @@ import 'overview_section.dart';
 import 'production_section.dart';
 import 'release_dates_section.dart';
 import 'tags_links_section.dart';
-import 'videos_section.dart';
 
 class MovieDetailBody extends StatelessWidget {
   const MovieDetailBody({
@@ -36,7 +35,7 @@ class MovieDetailBody extends StatelessWidget {
   final String displayTitle;
   final Key? heroTitleKey;
   final int selectedCreditTab; // 0: Oyuncular, 1: Ekip
-  final int selectedMediaTab; // 0: Kareler, 1: Afiş, 2: Logo
+  final int selectedMediaTab; // 0: Kareler, 1: Afiş, 2: Logo, 3: Videolar
   final int selectedReleaseCountryIndex;
   final ValueChanged<int> onCreditTabChanged;
   final ValueChanged<int> onMediaTabChanged;
@@ -100,12 +99,9 @@ class MovieDetailBody extends StatelessWidget {
                 backdrops: backdrops,
                 posters: posters,
                 logos: logos,
+                videos: videos,
                 selectedTab: selectedMediaTab,
                 onTabChanged: onMediaTabChanged,
-              ),
-              const SizedBox(height: 24),
-              MovieVideosSection(
-                videos: videos,
                 onOpenExternalUrl: onOpenExternalUrl,
               ),
               const SizedBox(height: 24),
