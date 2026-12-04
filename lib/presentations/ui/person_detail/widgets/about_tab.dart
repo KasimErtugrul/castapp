@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/theme/theme_extensions.dart';
 import '../../../../data/models/person_detail_model.dart';
+import '../../common/tag_pill.dart';
 import '../person_detail_utils.dart';
 import 'person_detail_shared.dart';
 
@@ -80,6 +81,33 @@ class PersonAboutTab extends StatelessWidget {
               ],
             ),
           ),
+          if (aliases.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            SectionCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SectionTitle(
+                    title: 'Diğer İsimleri',
+                    icon: Icons.translate_outlined,
+                  ),
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final alias in aliases)
+                        TagPill(
+                          label: alias,
+                          bgColor: context.scheme.surfaceContainerHigh,
+                          fgColor: context.scheme.onSurface,
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
           const SizedBox(height: 12),
           SectionCard(
             child: Column(
