@@ -1,6 +1,10 @@
 // lib/presentations/ui/movie_detail/widgets/videos_section.dart
 // Video kartı: YouTube küçük resmi + ad/tip/tarih; Medya bölümünün
 // "Videolar" sekmesinde kullanılır.
+//
+// Tıklama davranışı:
+// - onPlayVideo verilmişse video, uygulama içi oynatıcı sayfasına gönderilir.
+// - Verilmemişse (eski davranış) video harici tarayıcıda açılır.
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/theme_extensions.dart';
@@ -55,21 +59,42 @@ String videoTypeLabel(MovieDetailResult video) {
 
 /// Tek bir video kartı: küçük resim + oynat ikonu + ad/tip/tarih.
 class VideoCard extends StatelessWidget {
-  const VideoCard({super.key, required this.video, this.onOpenExternalUrl});
+  const VideoCard({
+    super.key,
+    required this.video,
+    this.onOpenExternalUrl,
+    this.onPlayVideo,
+  });
 
   final MovieDetailResult video;
   final void Function(String url, String label)? onOpenExternalUrl;
+
+  /// Verilirse video, harici tarayıcı yerine uygulama içi
+  /// oynatıcı sayfasına (`AppRoutes.videoPlayer`) gönderilir.
+  final void Function(MovieDetailResult video)? onPlayVideo;
+
+  void _handleTap() {
+    if (onPlayVideo != null) {
+      onPlayVideo!(video);
+      return;
+    }
+
+    final url = videoWatchUrl(video);
+    if (url != null && onOpenExternalUrl != null) {
+      onOpenExternalUrl!(url, video.name ?? 'Video');
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final thumb = videoThumbUrl(video);
     final url = videoWatchUrl(video);
     final isOfficial = video.official == true;
+    final canTap =
+        onPlayVideo != null || (url != null && onOpenExternalUrl != null);
 
     return GestureDetector(
-      onTap: (url != null && onOpenExternalUrl != null)
-          ? () => onOpenExternalUrl!(url, video.name ?? 'Video')
-          : null,
+      onTap: canTap ? _handleTap : null,
       child: Container(
         width: 264,
         decoration: BoxDecoration(
