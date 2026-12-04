@@ -1,4 +1,4 @@
-import '../../../../../../../data/models/person_detail_model.dart';
+import '../../../data/models/person_detail_model.dart';
 
 const Map<String, String> departmentLabels = {
   'Acting': 'Oyunculuk',

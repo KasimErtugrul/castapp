@@ -1,67 +1,15 @@
-// lib/presentation/pages/home/widgets/person_card_widget.dart
+// lib/presentations/ui/home/widgets/person_card_widget.dart
+// Instagram tarzı kişi kartı: üst bilgi + büyük poster + küçük poster seçiciler
+// + seçili yapımın tüm bilgileri.
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../../app/routes/app_routes.dart';
-import '../../../../data/models/person_list_model.dart';
 import '../../../../app/theme/theme_extensions.dart';
-
-const String _tmdbImageBase = 'https://image.tmdb.org/t/p';
-
-const Map<String, String> _departmentTr = {
-  'Acting': 'Oyunculuk',
-  'Directing': 'Yönetmenlik',
-  'Writing': 'Yazarlık',
-  'Production': 'Yapımcılık',
-  'Sound': 'Ses',
-  'Camera': 'Kamera',
-  'Editing': 'Kurgu',
-  'Art': 'Sanat',
-  'Crew': 'Ekip',
-  'Costume & Make-Up': 'Kostüm ve Makyaj',
-  'Visual Effects': 'Görsel Efekt',
-  'Lighting': 'Işık',
-  'Creator': 'Yaratıcı',
-};
-
-const Map<String, String> _languageTr = {
-  'tr': 'Türkçe',
-  'en': 'İngilizce',
-  'es': 'İspanyolca',
-  'fr': 'Fransızca',
-  'de': 'Almanca',
-  'it': 'İtalyanca',
-  'pt': 'Portekizce',
-  'ru': 'Rusça',
-  'ja': 'Japonca',
-  'ko': 'Korece',
-  'zh': 'Çince',
-  'cn': 'Çince (Kantonca)',
-  'hi': 'Hintçe',
-  'ar': 'Arapça',
-  'fa': 'Farsça',
-  'sv': 'İsveççe',
-  'da': 'Danca',
-  'no': 'Norveççe',
-  'nl': 'Hollandaca',
-  'pl': 'Lehçe',
-  'th': 'Tayca',
-};
-
-String _genderLabel(int? gender) {
-  switch (gender) {
-    case 1:
-      return 'Kadın';
-    case 2:
-      return 'Erkek';
-    case 3:
-      return 'Non-binary';
-    default:
-      return '';
-  }
-}
-
-String _languageName(String code) => _languageTr[code] ?? code.toUpperCase();
+import '../../../../data/models/person_list_model.dart';
+import '../../common/tmdb_image.dart';
+import 'info_chip.dart';
+import 'person_card_helpers.dart';
 
 class PersonInstagramCard extends StatefulWidget {
   const PersonInstagramCard({
@@ -178,8 +126,8 @@ class _PersonInstagramCardState extends State<PersonInstagramCard> {
     final p = widget.person;
     final dept = p.knownForDepartment == null
         ? null
-        : (_departmentTr[p.knownForDepartment] ?? p.knownForDepartment);
-    final gender = _genderLabel(p.gender);
+        : (departmentTr[p.knownForDepartment] ?? p.knownForDepartment);
+    final gender = genderLabel(p.gender);
 
     final subtitleParts = <String>[
       ?dept,
@@ -204,7 +152,7 @@ class _PersonInstagramCardState extends State<PersonInstagramCard> {
               child: SizedBox(
                 width: 44,
                 height: 44,
-                child: _TmdbImage(
+                child: TmdbImage(
                   path: p.profilePath,
                   size: 'w185',
                   icon: Icons.person,
@@ -249,7 +197,7 @@ class _PersonInstagramCardState extends State<PersonInstagramCard> {
   }
 
   // ------------------------------------------------------------------
-  // Büyük poster (seçili yapım) + altta hafif siyah gradyan ve sol altta 3'lü
+  // Büyük poster (seçili yapım) + altta hafif siyah gradyan ve sol altta küçükler
   // ------------------------------------------------------------------
   Widget _buildPoster(KnownForTitle? current) {
     final path = current == null
@@ -269,7 +217,7 @@ class _PersonInstagramCardState extends State<PersonInstagramCard> {
               duration: const Duration(milliseconds: 200),
               child: SizedBox.expand(
                 key: ValueKey('poster-${current?.id}-${current?.mediaType}'),
-                child: _TmdbImage(
+                child: TmdbImage(
                   path: path,
                   size: 'w780',
                   icon: Icons.movie_outlined,
@@ -349,7 +297,7 @@ class _PersonInstagramCardState extends State<PersonInstagramCard> {
                   ),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(6),
-                    child: _TmdbImage(
+                    child: TmdbImage(
                       path: _titles[i].posterPath ?? _titles[i].backdropPath,
                       size: 'w185',
                       icon: Icons.movie_outlined,
@@ -457,17 +405,19 @@ class _PersonInstagramCardState extends State<PersonInstagramCard> {
               runSpacing: 6,
               children: [
                 if (t.contentType != null)
-                  _InfoChip(t.contentType!.toUpperCase(), tone: _Tone.blue),
+                  InfoChip(t.contentType!.toUpperCase(), tone: InfoChipTone.blue),
                 if (t.origin != null)
-                  _InfoChip(t.origin!.toUpperCase(), tone: _Tone.grey),
+                  InfoChip(t.origin!.toUpperCase(), tone: InfoChipTone.grey),
                 if (t.originalLanguage != null)
-                  _InfoChip(
-                    _languageName(t.originalLanguage!),
-                    tone: _Tone.grey,
+                  InfoChip(
+                    languageName(t.originalLanguage!),
+                    tone: InfoChipTone.grey,
                   ),
-                for (final c in t.originCountry) _InfoChip(c, tone: _Tone.grey),
-                for (final g in t.genres) _InfoChip(g, tone: _Tone.green),
-                if (t.video == true) const _InfoChip('VİDEO', tone: _Tone.grey),
+                for (final c in t.originCountry)
+                  InfoChip(c, tone: InfoChipTone.grey),
+                for (final g in t.genres) InfoChip(g, tone: InfoChipTone.green),
+                if (t.video == true)
+                  const InfoChip('VİDEO', tone: InfoChipTone.grey),
               ],
             ),
             if (overview != null) ...[
@@ -484,7 +434,7 @@ class _PersonInstagramCardState extends State<PersonInstagramCard> {
                 Padding(
                   padding: const EdgeInsets.only(top: 4),
                   child: Text(
-                    '(${_languageName(t.overviewLang!)} özet — Türkçe çeviri yok)',
+                    '(${languageName(t.overviewLang!)} özet — Türkçe çeviri yok)',
                     style: TextStyle(
                       fontSize: 11,
                       fontStyle: FontStyle.italic,
@@ -507,94 +457,6 @@ class _PersonInstagramCardState extends State<PersonInstagramCard> {
                 ),
               ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-// ----------------------------------------------------------------------
-// Yardımcı widget'lar
-// ----------------------------------------------------------------------
-
-class _TmdbImage extends StatelessWidget {
-  const _TmdbImage({
-    required this.path,
-    required this.size,
-    required this.icon,
-    this.fit = BoxFit.cover,
-  });
-
-  final String? path;
-  final String size; // w185, w500, w780, ...
-  final IconData icon;
-  final BoxFit fit;
-
-  @override
-  Widget build(BuildContext context) {
-    final placeholder = Container(
-      color: context.scheme.surfaceContainerHigh,
-      alignment: Alignment.center,
-      child: Icon(icon, color: context.scheme.outline),
-    );
-
-    final p = path;
-    if (p == null || p.isEmpty) return placeholder;
-
-    return Image.network(
-      '$_tmdbImageBase/$size$p',
-      fit: fit,
-      width: double.infinity,
-      height: double.infinity,
-      errorBuilder: (_, _, _) => placeholder,
-      loadingBuilder: (context, child, progress) {
-        if (progress == null) return child;
-        return Container(color: context.scheme.surfaceContainerHigh);
-      },
-    );
-  }
-}
-
-enum _Tone { blue, grey, green }
-
-class _InfoChip extends StatelessWidget {
-  const _InfoChip(this.label, {required this.tone});
-
-  final String label;
-  final _Tone tone;
-
-  @override
-  Widget build(BuildContext context) {
-    late final Color bg;
-    late final Color fg;
-    switch (tone) {
-      case _Tone.blue:
-        bg = context.appColors.infoBg;
-        fg = context.appColors.infoFg;
-        break;
-      case _Tone.green:
-        bg = context.appColors.successBg;
-        fg = context.appColors.successFg;
-        break;
-      case _Tone.grey:
-        bg = context.appColors.neutralBg;
-        fg = context.appColors.neutralFg;
-        break;
-    }
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.w700,
-          letterSpacing: 0.3,
-          color: fg,
         ),
       ),
     );

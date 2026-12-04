@@ -1,0 +1,129 @@
+// lib/presentations/ui/movie_detail/widgets/movie_detail_body.dart
+// Film detayı gövdesi: tüm bölümleri sıralı şekilde birleştirir.
+import 'package:flutter/material.dart';
+
+import '../../../../data/models/movie_detail_model.dart';
+import '../movie_detail_helpers.dart';
+import 'collection_section.dart';
+import 'credits_section.dart';
+import 'hero_section.dart';
+import 'media_section.dart';
+import 'overview_section.dart';
+import 'production_section.dart';
+import 'release_dates_section.dart';
+import 'tags_links_section.dart';
+
+class MovieDetailBody extends StatelessWidget {
+  const MovieDetailBody({
+    super.key,
+    required this.movie,
+    required this.displayTitle,
+    required this.heroTitleKey,
+    required this.selectedCreditTab,
+    required this.selectedMediaTab,
+    required this.selectedReleaseCountryIndex,
+    required this.onCreditTabChanged,
+    required this.onMediaTabChanged,
+    required this.onReleaseCountryChanged,
+    required this.onPersonTap,
+    this.onWatchTrailer,
+    this.onExploreCollection,
+    this.onOpenExternalUrl,
+  });
+
+  final MovieDetailModel movie;
+  final String displayTitle;
+  final Key? heroTitleKey;
+  final int selectedCreditTab; // 0: Oyuncular, 1: Ekip
+  final int selectedMediaTab; // 0: Kareler, 1: Afiş, 2: Logo
+  final int selectedReleaseCountryIndex;
+  final ValueChanged<int> onCreditTabChanged;
+  final ValueChanged<int> onMediaTabChanged;
+  final ValueChanged<int> onReleaseCountryChanged;
+  final VoidCallback? onWatchTrailer;
+  final void Function(int collectionId, String? collectionName)?
+  onExploreCollection;
+  final void Function(String url, String label)? onOpenExternalUrl;
+  final void Function(Cast person) onPersonTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final castList = movie.credits?.cast ?? const <Cast>[];
+    final crewList = movie.credits?.crew ?? const <Cast>[];
+    final backdrops = movie.images?.backdrops ?? const <Backdrop>[];
+    final posters = movie.images?.posters ?? const <Backdrop>[];
+    final logos = movie.images?.logos ?? const <Backdrop>[];
+    final originCountries = movie.originCountry ?? const <String>[];
+    final spokenLangs = movie.spokenLanguages ?? const <SpokenLanguage>[];
+    final companies = movie.productionCompanies ?? const <ProductionCompany>[];
+    final countries = movie.productionCountries ?? const <ProductionCountry>[];
+    final releaseGroups = movie.releaseDates?.results ?? const <Result>[];
+    final keywords = movie.keywords?.keywords ?? const <Genre>[];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        MovieHeroSection(
+          movie: movie,
+          displayTitle: displayTitle,
+          heroTitleKey: heroTitleKey,
+          primaryCert: findPrimaryCertification(releaseGroups),
+          onWatchTrailer: onWatchTrailer,
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              MovieOverviewSection(
+                movie: movie,
+                originCountries: originCountries,
+                spokenLangs: spokenLangs,
+              ),
+              const SizedBox(height: 24),
+              MovieCreditsSection(
+                castList: castList,
+                crewList: crewList,
+                selectedTab: selectedCreditTab,
+                onTabChanged: onCreditTabChanged,
+                onPersonTap: onPersonTap,
+              ),
+              const SizedBox(height: 24),
+              MovieCollectionSection(
+                collection: movie.belongsToCollection,
+                onExploreCollection: onExploreCollection,
+              ),
+              const SizedBox(height: 24),
+              MovieMediaSection(
+                backdrops: backdrops,
+                posters: posters,
+                logos: logos,
+                selectedTab: selectedMediaTab,
+                onTabChanged: onMediaTabChanged,
+              ),
+              const SizedBox(height: 24),
+              MovieProductionSection(
+                movie: movie,
+                companies: companies,
+                countries: countries,
+              ),
+              const SizedBox(height: 24),
+              MovieReleaseDatesSection(
+                groups: releaseGroups,
+                selectedIndex: selectedReleaseCountryIndex,
+                onChanged: onReleaseCountryChanged,
+              ),
+              const SizedBox(height: 24),
+              MovieTagsLinksSection(
+                keywords: keywords,
+                homepage: movie.homepage,
+                externalIds: movie.externalIds,
+                onOpenExternalUrl: onOpenExternalUrl,
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}

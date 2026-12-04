@@ -1,0 +1,267 @@
+// lib/presentations/ui/person_detail/widgets/credit_card.dart
+// Yapımlar sekmesindeki tek yapım kartı (film/dizi ayrımı, özet aç/kapa).
+import 'package:flutter/material.dart';
+
+import '../../../../app/theme/theme_extensions.dart';
+import '../../../../data/models/person_detail_model.dart';
+import '../../common/tag_pill.dart';
+import '../../common/tmdb_image.dart';
+import '../person_detail_utils.dart';
+
+class PersonCreditCard extends StatefulWidget {
+  const PersonCreditCard({super.key, required this.entry, this.birthday});
+  final CreditEntry entry;
+  final DateTime? birthday;
+
+  @override
+  State<PersonCreditCard> createState() => _PersonCreditCardState();
+}
+
+class _PersonCreditCardState extends State<PersonCreditCard> {
+  bool _showOverview = false;
+  Cast get _c => widget.entry.cast;
+
+  bool get _isTv {
+    final mt = _c.mediaType?.trim().toLowerCase();
+    if (mt == 'tv') return true;
+    if (mt == 'movie') return false;
+    return (_c.name != null && _c.name!.trim().isNotEmpty) &&
+        (_c.title == null || _c.title!.trim().isEmpty);
+  }
+
+  String? get _mediaTypeLabel {
+    final mt = _c.mediaType?.trim().toLowerCase();
+    if (mt == 'movie') return 'FİLM';
+    if (mt == 'tv') return 'DİZİ';
+    if (_isTv) return 'DİZİ';
+    if (_c.title != null && _c.title!.trim().isNotEmpty) return 'FİLM';
+    return mt?.toUpperCase();
+  }
+
+  Color get _cardBackgroundColor =>
+      _isTv ? context.appColors.seriesSurface : context.appColors.movieSurface;
+  Color get _cardBorderColor =>
+      _isTv ? context.appColors.seriesBorder : context.appColors.movieBorder;
+
+  String get _displayTitle {
+    final t = _c.title?.trim();
+    if (t != null && t.isNotEmpty) return t;
+    final n = _c.name?.trim();
+    if (n != null && n.isNotEmpty) return n;
+    return 'Başlıksız Yapım';
+  }
+
+  String? get _yearText {
+    final rawDate = (_c.releaseDate ?? _c.firstAirDate)?.trim();
+    if (rawDate == null || rawDate.length < 4) {
+      return _c.firstCreditAirDate?.year.toString();
+    }
+    return rawDate.substring(0, 4);
+  }
+
+  String? get _roleText {
+    if (widget.entry.isCrew) {
+      final job = _c.job?.trim();
+      final dept = _c.department?.trim();
+      final mappedDept = dept != null && dept.isNotEmpty
+          ? (departmentLabels[dept] ?? dept)
+          : null;
+      if (job != null && job.isNotEmpty && mappedDept != null) {
+        return '$job • $mappedDept';
+      }
+      return job?.isNotEmpty == true ? job : mappedDept;
+    } else {
+      final charName = _c.character?.trim();
+      if (charName != null && charName.isNotEmpty) return 'Karakter: $charName';
+      return null;
+    }
+  }
+
+  String? get _ageAtProduction {
+    final rawDate = _c.releaseDate ?? _c.firstAirDate;
+    if (rawDate != null && rawDate.trim().isNotEmpty) {
+      return calculateAgeAtCredit(widget.birthday, rawDate);
+    }
+    if (_c.firstCreditAirDate != null) {
+      return calculateAgeAtCredit(
+        widget.birthday,
+        _c.firstCreditAirDate!.toIso8601String().substring(0, 10),
+      );
+    }
+    return null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final poster = _c.posterPath ?? _c.backdropPath;
+    final overview = _c.overview?.trim();
+    final hasOverview = overview != null && overview.isNotEmpty;
+
+    return Card(
+      elevation: 0,
+      margin: const EdgeInsets.only(bottom: 12),
+      color: _cardBackgroundColor,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: BorderSide(color: _cardBorderColor),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: SizedBox(
+                    width: 66,
+                    height: 98,
+                    child: TmdbImage(
+                      path: poster,
+                      size: 'w185',
+                      icon: Icons.movie_outlined,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          TagPill(
+                            label: widget.entry.isCrew ? 'EKİP' : 'OYUNCU',
+                            bgColor: widget.entry.isCrew
+                                ? context.appColors.accentBg
+                                : context.appColors.infoBg,
+                            fgColor: widget.entry.isCrew
+                                ? context.appColors.accentFg
+                                : context.appColors.infoFg,
+                          ),
+                          if (_mediaTypeLabel != null) ...[
+                            const SizedBox(width: 6),
+                            TagPill(
+                              label: _mediaTypeLabel!,
+                              bgColor: _isTv
+                                  ? context.appColors.seriesBadgeBg
+                                  : context.appColors.movieBadgeBg,
+                              fgColor: _isTv
+                                  ? context.appColors.seriesBadgeFg
+                                  : context.appColors.movieBadgeFg,
+                            ),
+                          ],
+                          if (_yearText != null) ...[
+                            const Spacer(),
+                            Text(
+                              _yearText!,
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                color: context.scheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        _displayTitle,
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      if (_roleText != null) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          _roleText!,
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                            color: context.scheme.onSurface,
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: 6),
+                      Wrap(
+                        spacing: 10,
+                        runSpacing: 4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          if (_ageAtProduction != null)
+                            TagPill(
+                              label: _ageAtProduction!,
+                              bgColor: Theme.of(context)
+                                  .colorScheme
+                                  .primaryContainer,
+                              fgColor: Theme.of(context)
+                                  .colorScheme
+                                  .onPrimaryContainer,
+                            ),
+                          if ((_c.voteAverage ?? 0) > 0)
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.star_rounded,
+                                  size: 16,
+                                  color: context.appColors.star,
+                                ),
+                                const SizedBox(width: 2),
+                                Text(
+                                  _c.voteAverage!.toStringAsFixed(1),
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            if (hasOverview) ...[
+              const SizedBox(height: 8),
+              InkWell(
+                onTap: () => setState(() => _showOverview = !_showOverview),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      overview,
+                      maxLines: _showOverview ? null : 2,
+                      overflow: _showOverview
+                          ? TextOverflow.visible
+                          : TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 13,
+                        height: 1.4,
+                        color: context.scheme.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      _showOverview ? 'Özeti gizle' : 'Özeti oku',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
