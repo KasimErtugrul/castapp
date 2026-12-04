@@ -7,6 +7,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../app/tmdb/tmdb_config.dart';
 import '../../models/common_title_model.dart';
+import '../../models/genre_movies_model.dart';
 import '../../models/movie_collection_detail_model.dart';
 import '../../models/movie_detail_all_lang_videos_model.dart';
 import '../../models/movie_detail_model.dart';
@@ -34,6 +35,8 @@ abstract class RemoteDatasource {
   Future<MovieCollectionDetailModel> getMovieCollectionDetails(
     int collectionId,
   );
+
+  Future<GenreMoviesModel> fetchGenreMovies(int genreId, int page);
 
   /// Filmin tüm dillerdeki videoları (orijinal dil + tr + en + dilsiz).
   Future<MovieDetailVideosAllLangVideosModel> getMovieDetailsAllLangVideos(
@@ -231,6 +234,21 @@ class RemoteDatasourceImpl extends RemoteDatasource {
     } catch (e, stackTrace) {
       throw Exception(
         'Failed to fetch all lang movie videos: $e Stack trace: $stackTrace',
+      );
+    }
+  }
+
+  @override
+  Future<GenreMoviesModel> fetchGenreMovies(int genreId, int page) async {
+    try {
+      var result = await TmdbConfig.tmdbWithCustomLogs.v3.discover.getMovies(
+        withGenres: genreId.toString(),
+        page: page,
+      );
+      return GenreMoviesModel.fromJson(result as Map<String, dynamic>);
+    } catch (e, stackTrace) {
+      throw Exception(
+        'Failed to fetch genre movies: $e Stack trace: $stackTrace',
       );
     }
   }

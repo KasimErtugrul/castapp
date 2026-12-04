@@ -44,6 +44,9 @@ class _PersonCreditCardState extends State<PersonCreditCard> {
   /// Film kartına basıldığında film detayı sayfasına gider.
   void _openMovieDetail() {
     final id = _c.id;
+    /* log(
+      'PersonCreditCard: openMovieDetail: id=$id, title=${_c.title}, name=${_c.name}',
+    ); */
     if (id == null || id <= 0) return;
 
     Get.toNamed(

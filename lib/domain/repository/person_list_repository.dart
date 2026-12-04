@@ -1,5 +1,6 @@
 import '../../data/datasource/remote/remote_datasource.dart';
 import '../../data/models/common_title_model.dart';
+import '../../data/models/genre_movies_model.dart';
 import '../../data/models/movie_collection_detail_model.dart';
 import '../../data/models/movie_detail_all_lang_videos_model.dart';
 import '../../data/models/movie_detail_model.dart';
@@ -38,4 +39,6 @@ abstract class PersonListRepository {
   Future<MovieCollectionDetailModel> getMovieCollectionDetails(
     int collectionId,
   );
+
+    Future<GenreMoviesModel> fetchGenreMovies(int genreId, int page);
 }
