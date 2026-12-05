@@ -1,6 +1,8 @@
 // lib/presentations/ui/home/widgets/person_card_widget.dart
 // Instagram tarzı kişi kartı: üst bilgi + büyük poster + küçük poster seçiciler
 // + seçili yapımın tüm bilgileri.
+// Seçili yapıma basınca: film ise film detayı, dizi ise dizi detayı açılır.
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -64,6 +66,21 @@ class _PersonInstagramCardState extends State<PersonInstagramCard> {
     return false;
   }
 
+  bool _isTv(KnownForTitle title) {
+    final media = title.mediaType.trim().toLowerCase();
+    final content = title.contentType?.trim().toLowerCase();
+    return media == 'tv' ||
+        content == 'tv' ||
+        content == 'series' ||
+        content == 'dizi';
+  }
+
+  /// Poster/bilgi alanına basılınca detay sayfası açılabiliyor mu?
+  /// Hem film hem dizi için geçerli; sadece id'si bilinen yapımlar açılır.
+  bool _canOpenDetail(KnownForTitle title) {
+    return title.id > 0 && (_isMovie(title) || _isTv(title));
+  }
+
   void _openPersonDetail() {
     if (widget.onPersonTap != null) {
       widget.onPersonTap!(widget.person);
@@ -75,8 +92,30 @@ class _PersonInstagramCardState extends State<PersonInstagramCard> {
     );
   }
 
-  void _openMovieDetail(KnownForTitle title) {
-    if (!_isMovie(title)) return;
+  void _openTitleDetail(KnownForTitle title) {
+    if (!_canOpenDetail(title)) {
+      // Neden geçiş yapılamadığını debug konsolunda görünür kılar.
+      if (kDebugMode) {
+        debugPrint(
+          'PersonCard: detay açılamadı → id=${title.id}, '
+          'mediaType=${title.mediaType}, contentType=${title.contentType}',
+        );
+      }
+      return;
+    }
+
+    // Dizi ise dizi detay sayfasına git.
+    if (_isTv(title)) {
+      Get.toNamed(
+        '${AppRoutes.tvSeriesDetail}?seriesId=${title.id}',
+        arguments: {
+          'seriesId': title.id,
+          'mediaType': title.mediaType,
+          'title': title.title,
+        },
+      );
+      return;
+    }
 
     if (widget.onMovieTap != null) {
       widget.onMovieTap!(title);
@@ -203,11 +242,11 @@ class _PersonInstagramCardState extends State<PersonInstagramCard> {
     final path = current == null
         ? widget.person.posterPath
         : (current.posterPath ?? current.backdropPath);
-    final canOpenMovie = current != null && _isMovie(current);
+    final canOpenDetail = current != null && _canOpenDetail(current);
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: canOpenMovie ? () => _openMovieDetail(current) : null,
+      onTap: canOpenDetail ? () => _openTitleDetail(current) : null,
       child: AspectRatio(
         aspectRatio: 2 / 3,
         child: Stack(
@@ -340,11 +379,11 @@ class _PersonInstagramCardState extends State<PersonInstagramCard> {
 
     final overview = t.overview;
     final overviewIsLong = overview != null && overview.length > 140;
-    final canOpenMovie = _isMovie(t);
+    final canOpenDetail = _canOpenDetail(t);
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: canOpenMovie ? () => _openMovieDetail(t) : null,
+      onTap: canOpenDetail ? () => _openTitleDetail(t) : null,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
         child: Column(

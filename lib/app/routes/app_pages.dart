@@ -1,27 +1,28 @@
 import 'package:get/get.dart';
 
 import '../../presentations/controllers/common_titles_controller.dart';
-import '../../presentations/controllers/movie_collection_controller.dart';
 import '../../presentations/controllers/genre_movies_controller.dart';
+import '../../presentations/controllers/movie_collection_controller.dart';
 import '../../presentations/ui/common_titles/common_titles_page.dart';
 import '../../presentations/ui/genre_movies/genre_movies_page.dart';
 import '../../presentations/ui/home/home_page.dart';
 import '../../presentations/ui/movie_collection/movie_collection_page.dart';
 import '../../presentations/ui/movie_detail/movie_detail_page.dart';
 import '../../presentations/ui/person_detail/person_detail_page.dart';
+import '../../presentations/ui/tv_seasons_detail/tv_season_detail_page.dart';
+import '../../presentations/ui/tv_series_detail/tv_series_detail_page.dart';
 import '../../presentations/ui/video_player/video_player_page.dart';
 import '../bindings/movie_detail_bindings.dart';
 import '../bindings/person_detail_bindings.dart';
+import '../bindings/tv_season_detail_bindings.dart';
+import '../bindings/tv_series_detail_bindings.dart';
 import 'app_routes.dart';
 
 class AppPages {
   static const String initial = AppRoutes.home;
 
   static final routes = [
-    GetPage(
-      name: AppRoutes.home,
-      page: () => const MyHomePage(),
-    ),
+    GetPage(name: AppRoutes.home, page: () => const MyHomePage()),
     GetPage(
       name: AppRoutes.personDetail,
       page: () => PersonDetailPage(
@@ -48,10 +49,24 @@ class AppPages {
       binding: MovieDetailBindings(),
     ),
     GetPage(
+      name: AppRoutes.tvSeriesDetail,
+      page: () => TvSeriesDetailPage(
+        seriesId: int.tryParse(Get.parameters['seriesId'] ?? '') ?? 0,
+      ),
+      binding: TvSeriesDetailBindings(),
+    ),
+    GetPage(
+      name: AppRoutes.tvSeasonDetail,
+      page: () => TvSeasonDetailPage(
+        seriesId: int.tryParse(Get.parameters['seriesId'] ?? '') ?? 0,
+        seasonNumber: int.tryParse(Get.parameters['seasonNumber'] ?? '') ?? 0,
+      ),
+      binding: TvSeasonDetailBindings(),
+    ),
+    GetPage(
       name: AppRoutes.movieCollection,
       page: () => MovieCollectionPage(
-        collectionId:
-            int.tryParse(Get.parameters['collectionId'] ?? '') ?? 0,
+        collectionId: int.tryParse(Get.parameters['collectionId'] ?? '') ?? 0,
       ),
       binding: BindingsBuilder(() {
         if (!Get.isRegistered<MovieCollectionController>()) {
@@ -74,9 +89,6 @@ class AppPages {
         }
       }),
     ),
-    GetPage(
-      name: AppRoutes.videoPlayer,
-      page: () => const VideoPlayerPage(),
-    ),
+    GetPage(name: AppRoutes.videoPlayer, page: () => const VideoPlayerPage()),
   ];
 }

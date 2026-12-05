@@ -8,6 +8,8 @@ import '../models/movie_detail_model.dart';
 import '../models/person_detail_model.dart';
 import '../models/person_list_model.dart';
 import '../models/person_search_model.dart';
+import '../models/tv_season_detail_model.dart';
+import '../models/tv_series_detail_model.dart';
 
 class PersonListRepositoryImpl implements PersonListRepository {
   final RemoteDatasource remoteDatasource;
@@ -81,6 +83,27 @@ class PersonListRepositoryImpl implements PersonListRepository {
       return await remoteDatasource.getMovieDetails(movieId);
     } catch (e) {
       throw Exception('Failed to fetch movie details: $e');
+    }
+  }
+
+  @override
+  Future<TvSeriesDetailModel> getTvSeriesDetails(int seriesId) async {
+    try {
+      return await remoteDatasource.getTvSeriesDetails(seriesId);
+    } catch (e) {
+      throw Exception('Failed to fetch tv series details: $e');
+    }
+  }
+
+  @override
+  Future<TvSeasonDetailModel> getTvSeasonDetails(
+    int seriesId,
+    int seasonNumber,
+  ) async {
+    try {
+      return await remoteDatasource.getTvSeasonDetails(seriesId, seasonNumber);
+    } catch (e) {
+      throw Exception('Failed to fetch tv season details: $e');
     }
   }
 

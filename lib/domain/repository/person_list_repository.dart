@@ -7,6 +7,8 @@ import '../../data/models/movie_detail_model.dart';
 import '../../data/models/person_detail_model.dart';
 import '../../data/models/person_list_model.dart';
 import '../../data/models/person_search_model.dart';
+import '../../data/models/tv_season_detail_model.dart';
+import '../../data/models/tv_series_detail_model.dart';
 
 abstract class PersonListRepository {
   Future<List<PersonListModel>> getPersonList(
@@ -21,6 +23,15 @@ abstract class PersonListRepository {
   Future<PersonDetailModel> getPersonDetails(int personId);
 
   Future<MovieDetailModel> getMovieDetails(int movieId);
+
+  /// TV dizisi detayı + append_to_response ile ek veriler.
+  Future<TvSeriesDetailModel> getTvSeriesDetails(int seriesId);
+
+  /// TV sezonu detayı + append_to_response ile ek veriler.
+  Future<TvSeasonDetailModel> getTvSeasonDetails(
+    int seriesId,
+    int seasonNumber,
+  );
 
   /// Filmin tüm dillerdeki videoları (orijinal dil + tr + en + dilsiz).
   Future<MovieDetailVideosAllLangVideosModel> getMovieDetailsAllLangVideos(

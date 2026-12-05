@@ -14,6 +14,8 @@ import '../../models/movie_detail_model.dart';
 import '../../models/person_detail_model.dart';
 import '../../models/person_list_model.dart';
 import '../../models/person_search_model.dart';
+import '../../models/tv_season_detail_model.dart';
+import '../../models/tv_series_detail_model.dart';
 import '../local/viewer_id_service.dart';
 
 enum PersonLocalization { karisik, yerli, yabanci }
@@ -31,6 +33,17 @@ abstract class RemoteDatasource {
   Future<PersonDetailModel> getPersonDetails(int personId);
 
   Future<MovieDetailModel> getMovieDetails(int movieId);
+
+  /// TV dizisi detayı + append_to_response (aggregate_credits, credits,
+  /// episode_groups, external_ids, images, keywords, videos, watch/providers).
+  Future<TvSeriesDetailModel> getTvSeriesDetails(int seriesId);
+
+  /// TV sezonu detayı + append_to_response (aggregate_credits, credits,
+  /// external_ids, images, videos, watch/providers).
+  Future<TvSeasonDetailModel> getTvSeasonDetails(
+    int seriesId,
+    int seasonNumber,
+  );
 
   Future<MovieCollectionDetailModel> getMovieCollectionDetails(
     int collectionId,
@@ -169,6 +182,94 @@ class RemoteDatasourceImpl extends RemoteDatasource {
     } catch (e, stackTrace) {
       throw Exception(
         'Failed to fetch movie details: $e Stack trace: $stackTrace',
+      );
+    }
+  }
+
+  @override
+  Future<TvSeriesDetailModel> getTvSeriesDetails(int seriesId) async {
+    try {
+      // append_to_response ile tek istekte tüm ek veriler alınır.
+      // include_image_language: tr/en/dilsiz görselleri de getirir.
+      final uri = Uri.parse('${TmdbConfig.baseUrl}/tv/$seriesId').replace(
+        queryParameters: {
+          'language': TmdbConfig.language,
+          'append_to_response':
+              'aggregate_credits,credits,episode_groups,external_ids,'
+                  'images,keywords,videos,watch/providers',
+          'include_image_language': 'tr,en,null',
+        },
+      );
+
+      final res = await _http
+          .get(
+            uri,
+            headers: {
+              'Authorization': 'Bearer ${TmdbConfig.readAccessToken}',
+              'accept': 'application/json',
+            },
+          )
+          .timeout(_requestTimeout);
+
+      if (res.statusCode != 200) {
+        throw Exception('TMDB tv details request failed: HTTP ${res.statusCode}');
+      }
+
+      return TvSeriesDetailModel.fromJson(
+        Map<String, dynamic>.from(
+          jsonDecode(utf8.decode(res.bodyBytes)) as Map,
+        ),
+      );
+    } catch (e, stackTrace) {
+      throw Exception(
+        'Failed to fetch tv series details: $e Stack trace: $stackTrace',
+      );
+    }
+  }
+
+  @override
+  Future<TvSeasonDetailModel> getTvSeasonDetails(
+    int seriesId,
+    int seasonNumber,
+  ) async {
+    try {
+      // append_to_response ile tek istekte tüm ek veriler alınır.
+      // include_image_language: tr/en/dilsiz görselleri de getirir.
+      final uri = Uri.parse(
+        '${TmdbConfig.baseUrl}/tv/$seriesId/season/$seasonNumber',
+      ).replace(
+        queryParameters: {
+          'language': TmdbConfig.language,
+          'append_to_response':
+              'aggregate_credits,credits,external_ids,images,videos,watch/providers',
+          'include_image_language': 'tr,en,null',
+        },
+      );
+
+      final res = await _http
+          .get(
+            uri,
+            headers: {
+              'Authorization': 'Bearer ${TmdbConfig.readAccessToken}',
+              'accept': 'application/json',
+            },
+          )
+          .timeout(_requestTimeout);
+
+      if (res.statusCode != 200) {
+        throw Exception(
+          'TMDB season details request failed: HTTP ${res.statusCode}',
+        );
+      }
+
+      return TvSeasonDetailModel.fromJson(
+        Map<String, dynamic>.from(
+          jsonDecode(utf8.decode(res.bodyBytes)) as Map,
+        ),
+      );
+    } catch (e, stackTrace) {
+      throw Exception(
+        'Failed to fetch tv season details: $e Stack trace: $stackTrace',
       );
     }
   }

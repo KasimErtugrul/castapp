@@ -254,6 +254,10 @@ class PageHistoryService extends GetxService {
     switch (base) {
       case '/movieDetail':
         return 'Film Detayı';
+      case '/tvSeriesDetail':
+        return 'Dizi Detayı';
+      case '/tvSeasonDetail':
+        return 'Sezon Detayı';
       case '/personDetail':
         return 'Kişi Detayı';
       case '/videoPlayer':

@@ -164,8 +164,16 @@ class KnownForTitle {
   factory KnownForTitle.fromJson(Map<String, dynamic> json) {
     final rawDate = _asString(json['release_date']);
 
+    // id alanı RPC'ye göre farklı isimde gelebilir; sırayla dene ki
+    // detay sayfalarına geçişte id=0 (tıklanamaz kart) durumu oluşmasın.
+    final resolvedId =
+        _asInt(json['id']) ??
+        _asInt(json['title_id']) ??
+        _asInt(json['tmdb_id']) ??
+        0;
+
     return KnownForTitle(
-      id: _asInt(json['id']) ?? 0,
+      id: resolvedId,
       mediaType: _asString(json['media_type']) ?? 'movie',
       contentType: _asString(json['content_type']),
       title: _asString(json['title']) ?? '',

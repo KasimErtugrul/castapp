@@ -1,7 +1,7 @@
 // lib/presentations/ui/person_detail/widgets/credit_card.dart
 // Yapımlar sekmesindeki tek yapım kartı (film/dizi ayrımı, özet aç/kapa).
-// FİLM kartına (oyuncu ya da ekip fark etmez) basınca film detayı sayfası
-// açılır; dizi kartları tıklanabilir değildir (dizi detay sayfası yok).
+// FİLM kartına basınca film detayı, DİZİ kartına basınca dizi detayı
+// sayfası açılır (oyuncu ya da ekip fark etmez).
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -33,21 +33,33 @@ class _PersonCreditCardState extends State<PersonCreditCard> {
         (_c.title == null || _c.title!.trim().isEmpty);
   }
 
-  /// Kart tıklanabilir mi? Sadece film yapımı ve geçerli bir TMDB id'si
-  /// varsa film detayına gidilebilir.
-  bool get _canOpenMovie {
-    if (_isTv) return false;
+  /// Kart tıklanabilir mi? Film VE dizi yapımı için geçerli; sadece
+  /// geçerli bir TMDB id'si varsa detay sayfasına gidilebilir.
+  bool get _canOpenDetail {
     final id = _c.id;
     return id != null && id > 0;
   }
 
-  /// Film kartına basıldığında film detayı sayfasına gider.
-  void _openMovieDetail() {
+  /// Kartına basıldığında ilgili detay sayfasına gider:
+  /// dizi ise dizi detayı, değilse film detayı.
+  void _openDetail() {
     final id = _c.id;
     /* log(
-      'PersonCreditCard: openMovieDetail: id=$id, title=${_c.title}, name=${_c.name}',
+      'PersonCreditCard: openDetail: id=$id, title=${_c.title}, name=${_c.name}',
     ); */
     if (id == null || id <= 0) return;
+
+    if (_isTv) {
+      Get.toNamed(
+        '${AppRoutes.tvSeriesDetail}?seriesId=$id',
+        arguments: <String, Object?>{
+          'seriesId': id,
+          'mediaType': 'tv',
+          'title': _displayTitle,
+        },
+      );
+      return;
+    }
 
     Get.toNamed(
       '${AppRoutes.movieDetail}?movieId=$id',
@@ -136,9 +148,9 @@ class _PersonCreditCardState extends State<PersonCreditCard> {
         side: BorderSide(color: _cardBorderColor),
       ),
       child: InkWell(
-        // Film kartına basınca film detayına gider; dizi kartları ve
-        // id'si bilinmeyen kartlar tıklanamaz.
-        onTap: _canOpenMovie ? _openMovieDetail : null,
+        // Film kartına basınca film detayına, dizi kartına basınca dizi
+        // detayına gider; id'si bilinmeyen kartlar tıklanamaz.
+        onTap: _canOpenDetail ? _openDetail : null,
         borderRadius: BorderRadius.circular(14),
         child: Padding(
           padding: const EdgeInsets.all(12),
@@ -213,9 +225,10 @@ class _PersonCreditCardState extends State<PersonCreditCard> {
                                 ),
                               ),
                             ),
-                            // Film kartlarında tıklanabilirlik ipucu:
-                            // sağda küçük yönlendirme oku.
-                            if (_canOpenMovie)
+                            // Detay sayfası açılabilen kartlarda
+                            // tıklanabilirlik ipucu: sağda küçük
+                            // yönlendirme oku.
+                            if (_canOpenDetail)
                               Icon(
                                 Icons.chevron_right,
                                 size: 20,

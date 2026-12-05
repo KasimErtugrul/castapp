@@ -79,9 +79,9 @@ class PersonFeedView extends StatelessWidget {
 
             return PersonInstagramCard(
               person: person,
-              onTap: () {
-                // İsteğe bağlı detay aksiyonu
-              },
+              // onTap bilinçli olarak verilmiyor: kart genelindeki boş bir
+              // InkWell, poster/bilgi alanındaki detay geçişlerini (film/dizi)
+              // gölgelemesin. Detay geçişleri kartın içinde yönetiliyor.
             );
           },
         ),
