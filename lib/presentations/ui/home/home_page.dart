@@ -90,6 +90,11 @@ class _MyHomePageState extends State<MyHomePage>
             icon: const Icon(Icons.movie_filter_outlined),
             onPressed: () => Get.toNamed(AppRoutes.commonTitles),
           ),
+          IconButton(
+            tooltip: 'Kim Bu?',
+            icon: const Icon(Icons.quiz_outlined),
+            onPressed: () => Get.toNamed(AppRoutes.whoIsThis),
+          ),
         ],
         bottom: TabBar(
           controller: _tabController,

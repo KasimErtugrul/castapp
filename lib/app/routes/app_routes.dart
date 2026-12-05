@@ -12,4 +12,5 @@ class AppRoutes {
   static const String genreMovies = '/genreMovies';
   static const String trendingPersons = '/trendingPersons';
   static const String videoPlayer = '/videoPlayer';
+  static const String whoIsThis = '/whoIsThis';
 }

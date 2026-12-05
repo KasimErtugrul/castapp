@@ -270,6 +270,8 @@ class PageHistoryService extends GetxService {
         return 'Film Serisi';
       case '/genreMovies':
         return 'Tür Filmleri';
+      case '/whoIsThis':
+        return 'Film Oyunu';
       case '/anonPage':
         return 'Galeri';
       default:
