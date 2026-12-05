@@ -24,15 +24,13 @@ class PersonListBindings extends Bindings {
     // Ana sayfa "Gelecek Filmler" bölümü (yerli tab): ilk erişimde tek
     // kez TMDB discover isteği atar.
     Get.lazyPut<UpcomingMoviesController>(
-      () =>
-          UpcomingMoviesController( Get.find<PersonListRepository>()),
+      () => UpcomingMoviesController(Get.find<PersonListRepository>()),
     );
 
     // Ana sayfa "Trend Oyuncular" bölümü (yabancı tab): günlük/haftalık
     // pencereyle tek kez TMDB trending/person isteği atar.
     Get.lazyPut<TrendingPersonsController>(
-      () =>
-          TrendingPersonsController( Get.find<PersonListRepository>()),
+      () => TrendingPersonsController(Get.find<PersonListRepository>()),
     );
   }
 }

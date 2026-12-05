@@ -7,6 +7,7 @@ import '../../../../data/models/person_detail_model.dart';
 import '../../common/tag_pill.dart';
 import '../../common/tmdb_image.dart';
 import '../person_detail_utils.dart';
+import 'media_tab.dart';
 
 class PersonProfileHeader extends StatelessWidget {
   const PersonProfileHeader({
@@ -29,6 +30,11 @@ class PersonProfileHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ageSummary = calculateAgeSummary(detail.birthday, detail.deathday);
+    // Avatarına basınca kişinin fotoğraf galerisi açılır: mevcut profil
+    // fotoğrafı galeri listesinde yoksa en baştan açılır.
+    final galleryItems = personGalleryItems(detail.images);
+    final avatarIndex =
+        galleryItems.indexWhere((b) => b.filePath == detail.profilePath);
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -42,6 +48,14 @@ class PersonProfileHeader extends StatelessWidget {
               AvatarBox(
                 profilePath: detail.profilePath,
                 fallbackText: displayName,
+                onTap: galleryItems.isEmpty
+                    ? null
+                    : () => openPersonGallery(
+                          context,
+                          items: galleryItems,
+                          personName: displayName,
+                          initialIndex: avatarIndex >= 0 ? avatarIndex : 0,
+                        ),
               ),
               const SizedBox(width: 16),
               Expanded(
@@ -132,14 +146,17 @@ class PersonProfileHeader extends StatelessWidget {
 }
 
 /// Yuvarlak profil avatarı; fotoğraf yoksa baş harf gösterir.
+/// Dokunulursa (onTap) fotoğraf galerisi açılır.
 class AvatarBox extends StatelessWidget {
   const AvatarBox({
     super.key,
     required this.profilePath,
     required this.fallbackText,
+    this.onTap,
   });
   final String? profilePath;
   final String fallbackText;
+  final VoidCallback? onTap;
   @override
   Widget build(BuildContext context) {
     final trimmed = profilePath?.trim();
@@ -153,22 +170,25 @@ class AvatarBox extends StatelessWidget {
         ),
       );
     }
-    return Container(
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        border: Border.all(
-          color: context.scheme.primary.withValues(alpha: 0.2),
-          width: 2,
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(
+            color: context.scheme.primary.withValues(alpha: 0.2),
+            width: 2,
+          ),
         ),
-      ),
-      child: ClipOval(
-        child: SizedBox(
-          width: 86,
-          height: 86,
-          child: TmdbImage(
-            path: trimmed,
-            size: 'w342',
-            icon: Icons.person,
+        child: ClipOval(
+          child: SizedBox(
+            width: 86,
+            height: 86,
+            child: TmdbImage(
+              path: trimmed,
+              size: 'w342',
+              icon: Icons.person,
+            ),
           ),
         ),
       ),

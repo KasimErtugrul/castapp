@@ -23,7 +23,10 @@ class PersonCreditCard extends StatefulWidget {
 
 class _PersonCreditCardState extends State<PersonCreditCard> {
   bool _showOverview = false;
-  Cast get _c => widget.entry.cast;
+
+  /// Kartın başlık, afiş ve tıklama hedefi için kullandığı birincil
+  /// kayıt; aynı yapıma ait tüm roller tek kartta gösterilir.
+  Cast get _c => widget.entry.primary;
 
   bool get _isTv {
     final mt = _c.mediaType?.trim().toLowerCase();
@@ -101,22 +104,53 @@ class _PersonCreditCardState extends State<PersonCreditCard> {
     return rawDate.substring(0, 4);
   }
 
-  String? get _roleText {
-    if (widget.entry.isCrew) {
-      final job = _c.job?.trim();
-      final dept = _c.department?.trim();
-      final mappedDept = dept != null && dept.isNotEmpty
-          ? (departmentLabels[dept] ?? dept)
-          : null;
-      if (job != null && job.isNotEmpty && mappedDept != null) {
-        return '$job • $mappedDept';
-      }
-      return job?.isNotEmpty == true ? job : mappedDept;
-    } else {
-      final charName = _c.character?.trim();
-      if (charName != null && charName.isNotEmpty) return 'Karakter: $charName';
-      return null;
+  /// Ekip görevleri: aynı yapımdaki tüm görevler tek satırda,
+  /// tekrarlar ayıklanarak "Yönetmen - Senarist" biçiminde birleştirilir.
+  String? get _crewRolesText {
+    final roles = <String>[];
+    for (final item in widget.entry.crewEntries) {
+      final job = translateCrewJob(item.job);
+      if (job.isNotEmpty && !roles.contains(job)) roles.add(job);
     }
+    if (roles.isNotEmpty) return roles.join(' - ');
+
+    // Görev alanı boş olan kayıtlar için departman etiketine düş.
+    final departments = <String>[];
+    for (final item in widget.entry.crewEntries) {
+      final dept = item.department?.trim();
+      if (dept == null || dept.isEmpty) continue;
+      final label = departmentLabels[dept] ?? dept;
+      if (!departments.contains(label)) departments.add(label);
+    }
+    return departments.isNotEmpty ? departments.join(' - ') : null;
+  }
+
+  /// Oyunculuk rolleri: aynı yapımdaki tüm karakterler tek satırda
+  /// "Karakter: X / Y" biçiminde birleştirilir.
+  String? get _castRolesText {
+    final characters = <String>[];
+    for (final item in widget.entry.castEntries) {
+      final charName = item.character?.trim();
+      if (charName != null && charName.isNotEmpty && !characters.contains(charName)) {
+        characters.add(charName);
+      }
+    }
+    if (characters.isEmpty) {
+      // Karakter yazılmamış ama oyunculuk kaydı varsa sadece "Oyuncu".
+      return widget.entry.hasCast ? 'Oyuncu' : null;
+    }
+    return 'Karakter: ${characters.join(' / ')}';
+  }
+
+  /// Kartta gösterilecek rol satırları: önce ekip görevleri
+  /// ("Yönetmen - Senarist"), altında karakter bilgisi.
+  List<String> get _roleLines {
+    final lines = <String>[];
+    final crewLine = _crewRolesText;
+    if (crewLine != null) lines.add(crewLine);
+    final castLine = _castRolesText;
+    if (castLine != null && !lines.contains(castLine)) lines.add(castLine);
+    return lines;
   }
 
   String? get _ageAtProduction {
@@ -179,15 +213,21 @@ class _PersonCreditCardState extends State<PersonCreditCard> {
                       children: [
                         Row(
                           children: [
-                            TagPill(
-                              label: widget.entry.isCrew ? 'EKİP' : 'OYUNCU',
-                              bgColor: widget.entry.isCrew
-                                  ? context.appColors.accentBg
-                                  : context.appColors.infoBg,
-                              fgColor: widget.entry.isCrew
-                                  ? context.appColors.accentFg
-                                  : context.appColors.infoFg,
-                            ),
+                            if (widget.entry.hasCast) ...[
+                              TagPill(
+                                label: 'OYUNCU',
+                                bgColor: context.appColors.infoBg,
+                                fgColor: context.appColors.infoFg,
+                              ),
+                            ],
+                            if (widget.entry.hasCrew) ...[
+                              if (widget.entry.hasCast) const SizedBox(width: 6),
+                              TagPill(
+                                label: 'EKİP',
+                                bgColor: context.appColors.accentBg,
+                                fgColor: context.appColors.accentFg,
+                              ),
+                            ],
                             if (_mediaTypeLabel != null) ...[
                               const SizedBox(width: 6),
                               TagPill(
@@ -236,16 +276,22 @@ class _PersonCreditCardState extends State<PersonCreditCard> {
                               ),
                           ],
                         ),
-                        if (_roleText != null) ...[
+                        if (_roleLines.isNotEmpty) ...[
                           const SizedBox(height: 4),
-                          Text(
-                            _roleText!,
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w500,
-                              color: context.scheme.onSurface,
+                          // Roller: ekip görevleri tek satır
+                          // ("Yönetmen - Senarist"), karakter altında.
+                          for (final line in _roleLines) ...[
+                            Text(
+                              line,
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w500,
+                                color: context.scheme.onSurface,
+                              ),
                             ),
-                          ),
+                            if (line != _roleLines.last)
+                              const SizedBox(height: 2),
+                          ],
                         ],
                         const SizedBox(height: 6),
                         Wrap(
