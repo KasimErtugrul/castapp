@@ -4,6 +4,7 @@ import '../../data/datasource/remote/remote_datasource.dart';
 import '../../data/repository/person_list_repository_impl.dart';
 import '../../domain/repository/person_list_repository.dart';
 import '../../presentations/controllers/person_list_controller.dart';
+import '../../presentations/controllers/trending_persons_controller.dart';
 import '../../presentations/controllers/upcoming_movies_controller.dart';
 
 class PersonListBindings extends Bindings {
@@ -25,6 +26,13 @@ class PersonListBindings extends Bindings {
     Get.lazyPut<UpcomingMoviesController>(
       () =>
           UpcomingMoviesController( Get.find<PersonListRepository>()),
+    );
+
+    // Ana sayfa "Trend Oyuncular" bölümü (yabancı tab): günlük/haftalık
+    // pencereyle tek kez TMDB trending/person isteği atar.
+    Get.lazyPut<TrendingPersonsController>(
+      () =>
+          TrendingPersonsController( Get.find<PersonListRepository>()),
     );
   }
 }

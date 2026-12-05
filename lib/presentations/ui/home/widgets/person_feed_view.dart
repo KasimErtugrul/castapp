@@ -8,6 +8,7 @@ import '../../../../data/datasource/remote/remote_datasource.dart';
 import '../../common/error_view.dart';
 import '../../../controllers/person_list_controller.dart';
 import 'person_card_widget.dart';
+import 'trending_persons_section.dart';
 import 'upcoming_movies_timeline.dart';
 
 class PersonFeedView extends StatelessWidget {
@@ -73,7 +74,23 @@ class PersonFeedView extends StatelessWidget {
                 : items.length)
           : -1;
       final hasTimeline = timelineInsertIndex >= 0;
-      final footerIndex = items.length + (hasTimeline ? 1 : 0);
+
+      // "Trend Oyuncular" bölümü yalnızca Yabancı tabında gösterilir:
+      // TMDB trending ağırlıklı yabancı isimler döndürdüğü için Yerli'de
+      // değil Yabancı'da, 1. Supabase sayfasının hemen altında (2. sayfa
+      // öğelerinden önce) yer alır. Konum sabit: controller.pageSize
+      // (1. sayfa uzunluğu). 1. sayfa yüklendiğinde liste sonuna düşer,
+      // 2. sayfa gelince tam yerine oturur.
+      final trendingInsertIndex =
+          (localization == PersonLocalization.yabanci &&
+              controller.pageSize > 0)
+          ? (controller.pageSize < items.length
+                ? controller.pageSize
+                : items.length)
+          : -1;
+      final hasTrending = trendingInsertIndex >= 0;
+      final footerIndex =
+          items.length + (hasTimeline ? 1 : 0) + (hasTrending ? 1 : 0);
 
       return RefreshIndicator(
         onRefresh: () => controller.refreshTab(localization),
@@ -81,10 +98,17 @@ class PersonFeedView extends StatelessWidget {
           controller: scrollController,
           padding: const EdgeInsets.fromLTRB(12, 12, 12, 20),
           itemCount:
-              items.length + (hasTimeline ? 1 : 0) + (showFooter ? 1 : 0),
+              items.length +
+              (hasTimeline ? 1 : 0) +
+              (hasTrending ? 1 : 0) +
+              (showFooter ? 1 : 0),
           itemBuilder: (context, index) {
             if (index == footerIndex) {
               return _buildFooter(context, isMoreLoading, localization);
+            }
+
+            if (index == trendingInsertIndex) {
+              return const TrendingPersonsSection();
             }
 
             if (index == timelineInsertIndex) {
@@ -92,9 +116,9 @@ class PersonFeedView extends StatelessWidget {
             }
 
             final personIndex =
-                (hasTimeline && index > timelineInsertIndex)
-                ? index - 1
-                : index;
+                index -
+                ((hasTimeline && index > timelineInsertIndex) ? 1 : 0) -
+                ((hasTrending && index > trendingInsertIndex) ? 1 : 0);
             final person = items[personIndex];
 
             // Kart oluşturulduğunda "görüldü" olarak işaretle

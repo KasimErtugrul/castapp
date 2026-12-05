@@ -14,6 +14,7 @@ import '../../models/movie_detail_model.dart';
 import '../../models/person_detail_model.dart';
 import '../../models/person_list_model.dart';
 import '../../models/person_search_model.dart';
+import '../../models/trending_person_model.dart';
 import '../../models/tv_episode_detail_model.dart';
 import '../../models/tv_season_detail_model.dart';
 import '../../models/tv_series_detail_model.dart';
@@ -79,6 +80,12 @@ abstract class RemoteDatasource {
   /// "Gelecek Filmler": bugünden itibaren vizyona girecek Türk filmleri,
   /// vizyon tarihine göre artan sıralı (primary_release_date.asc).
   Future<GenreMoviesModel> getUpcomingTurkishMovies(int page);
+
+  /// TMDB trending/person/{time_window} (time_window: "day" | "week").
+  Future<TrendingPersonModel> getTrendingPersons(
+    String timeWindow,
+    int page,
+  );
 }
 
 class RemoteDatasourceImpl extends RemoteDatasource {
@@ -530,6 +537,50 @@ class RemoteDatasourceImpl extends RemoteDatasource {
     } catch (e, stackTrace) {
       throw Exception(
         'Failed to fetch upcoming turkish movies: $e Stack trace: $stackTrace',
+      );
+    }
+  }
+
+  @override
+  Future<TrendingPersonModel> getTrendingPersons(
+    String timeWindow,
+    int page,
+  ) async {
+    try {
+      // Yalnızca geçerli zaman pencereleri kabul edilir.
+      final window = timeWindow == 'week' ? 'week' : 'day';
+      final uri = Uri.parse('${TmdbConfig.baseUrl}/trending/person/$window')
+          .replace(
+            queryParameters: {
+              'language': TmdbConfig.language,
+              'page': '$page',
+            },
+          );
+
+      final res = await _http
+          .get(
+            uri,
+            headers: {
+              'Authorization': 'Bearer ${TmdbConfig.readAccessToken}',
+              'accept': 'application/json',
+            },
+          )
+          .timeout(_requestTimeout);
+
+      if (res.statusCode != 200) {
+        throw Exception(
+          'TMDB trending persons request failed: HTTP ${res.statusCode}',
+        );
+      }
+
+      return TrendingPersonModel.fromJson(
+        Map<String, dynamic>.from(
+          jsonDecode(utf8.decode(res.bodyBytes)) as Map,
+        ),
+      );
+    } catch (e, stackTrace) {
+      throw Exception(
+        'Failed to fetch trending persons: $e Stack trace: $stackTrace',
       );
     }
   }

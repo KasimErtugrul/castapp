@@ -7,6 +7,7 @@ import '../../data/models/movie_detail_model.dart';
 import '../../data/models/person_detail_model.dart';
 import '../../data/models/person_list_model.dart';
 import '../../data/models/person_search_model.dart';
+import '../../data/models/trending_person_model.dart';
 import '../../data/models/tv_episode_detail_model.dart';
 import '../../data/models/tv_season_detail_model.dart';
 import '../../data/models/tv_series_detail_model.dart';
@@ -65,4 +66,10 @@ abstract class PersonListRepository {
   /// "Gelecek Filmler": bugünden itibaren vizyona girecek Türk filmleri
   /// (TMDB discover, vizyon tarihi artan sıralı).
   Future<GenreMoviesModel> getUpcomingTurkishMovies(int page);
+
+  /// Trend kişiler (TMDB trending/person, timeWindow: "day" | "week").
+  Future<TrendingPersonModel> getTrendingPersons(
+    String timeWindow,
+    int page,
+  );
 }

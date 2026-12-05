@@ -3,7 +3,7 @@
 // + puan + fragman butonu. Dizi hero bölümünün sezona uyarlanmış hâli.
 import 'package:flutter/material.dart';
 
-import '../../../../../data/models/tv_season_detail_model.dart';
+import '../../../../data/models/tv_season_detail_model.dart';
 import '../../movie_detail/movie_detail_helpers.dart';
 
 class TvSeasonHeroSection extends StatelessWidget {

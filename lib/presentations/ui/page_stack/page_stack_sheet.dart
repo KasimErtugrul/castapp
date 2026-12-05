@@ -7,8 +7,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../../../../app/theme/theme_extensions.dart';
-import '../../../../app/utils/page_history_service.dart';
+import '../../../app/theme/theme_extensions.dart';
+import '../../../app/utils/page_history_service.dart';
 
 /// Paneli açar; app bar'lardaki katman (layers) butonundan çağrılır.
 Future<void> showOpenPagesSheet(BuildContext context) {

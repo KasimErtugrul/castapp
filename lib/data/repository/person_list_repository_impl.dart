@@ -8,6 +8,7 @@ import '../models/movie_detail_model.dart';
 import '../models/person_detail_model.dart';
 import '../models/person_list_model.dart';
 import '../models/person_search_model.dart';
+import '../models/trending_person_model.dart';
 import '../models/tv_episode_detail_model.dart';
 import '../models/tv_season_detail_model.dart';
 import '../models/tv_series_detail_model.dart';
@@ -166,6 +167,18 @@ class PersonListRepositoryImpl implements PersonListRepository {
       return await remoteDatasource.getUpcomingTurkishMovies(page);
     } catch (e) {
       throw Exception('Failed to fetch upcoming turkish movies: $e');
+    }
+  }
+
+  @override
+  Future<TrendingPersonModel> getTrendingPersons(
+    String timeWindow,
+    int page,
+  ) async {
+    try {
+      return await remoteDatasource.getTrendingPersons(timeWindow, page);
+    } catch (e) {
+      throw Exception('Failed to fetch trending persons: $e');
     }
   }
 }

@@ -7,9 +7,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../../../../../../../app/routes/app_routes.dart';
-import '../../../../../../../app/theme/theme_extensions.dart';
-import '../../../../../../../data/models/common_title_model.dart';
+import '../../../../app/routes/app_routes.dart';
+import '../../../../app/theme/theme_extensions.dart';
+import '../../../../data/models/common_title_model.dart';
 import '../../../controllers/upcoming_movies_controller.dart';
 import '../../common/tmdb_image.dart';
 import '../../movie_detail/movie_detail_helpers.dart';

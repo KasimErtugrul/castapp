@@ -12,9 +12,11 @@ import '../../presentations/ui/person_detail/person_detail_page.dart';
 import '../../presentations/ui/tv_episode_detail/tv_episode_detail_page.dart';
 import '../../presentations/ui/tv_seasons_detail/tv_season_detail_page.dart';
 import '../../presentations/ui/tv_series_detail/tv_series_detail_page.dart';
+import '../../presentations/ui/trending_persons/trending_persons_page.dart';
 import '../../presentations/ui/video_player/video_player_page.dart';
 import '../bindings/movie_detail_bindings.dart';
 import '../bindings/person_detail_bindings.dart';
+import '../bindings/trending_persons_bindings.dart';
 import '../bindings/tv_episode_detail_bindings.dart';
 import '../bindings/tv_season_detail_bindings.dart';
 import '../bindings/tv_series_detail_bindings.dart';
@@ -101,5 +103,14 @@ class AppPages {
       }),
     ),
     GetPage(name: AppRoutes.videoPlayer, page: () => const VideoPlayerPage()),
+    GetPage(
+      name: AppRoutes.trendingPersons,
+      page: () => TrendingPersonsPage(
+        timeWindow: Get.parameters['timeWindow'] == 'week'
+            ? 'week'
+            : 'day',
+      ),
+      binding: TrendingPersonsBindings(),
+    ),
   ];
 }

@@ -9,5 +9,6 @@ class AppRoutes {
   static const String tvEpisodeDetail = '/tvEpisodeDetail';
   static const String movieCollection = '/movieCollection';
   static const String genreMovies = '/genreMovies';
+  static const String trendingPersons = '/trendingPersons';
   static const String videoPlayer = '/videoPlayer';
 }
