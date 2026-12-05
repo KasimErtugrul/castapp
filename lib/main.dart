@@ -10,7 +10,6 @@ import 'app/routes/app_pages.dart';
 import 'app/theme/app_theme.dart';
 import 'app/theme/theme_controller.dart';
 import 'app/utils/page_history_service.dart';
-
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 

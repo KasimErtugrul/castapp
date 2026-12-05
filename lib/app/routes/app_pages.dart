@@ -6,6 +6,7 @@ import '../../presentations/controllers/movie_collection_controller.dart';
 import '../../presentations/ui/common_titles/common_titles_page.dart';
 import '../../presentations/ui/genre_movies/genre_movies_page.dart';
 import '../../presentations/ui/home/home_page.dart';
+import '../../presentations/ui/movie_analysis/movie_analysis_page.dart';
 import '../../presentations/ui/movie_collection/movie_collection_page.dart';
 import '../../presentations/ui/movie_detail/movie_detail_page.dart';
 import '../../presentations/ui/person_detail/person_detail_page.dart';
@@ -14,6 +15,7 @@ import '../../presentations/ui/tv_seasons_detail/tv_season_detail_page.dart';
 import '../../presentations/ui/tv_series_detail/tv_series_detail_page.dart';
 import '../../presentations/ui/trending_persons/trending_persons_page.dart';
 import '../../presentations/ui/video_player/video_player_page.dart';
+import '../bindings/movie_analysis_bindings.dart';
 import '../bindings/movie_detail_bindings.dart';
 import '../bindings/person_detail_bindings.dart';
 import '../bindings/trending_persons_bindings.dart';
@@ -51,6 +53,13 @@ class AppPages {
         movieId: int.tryParse(Get.parameters['movieId'] ?? '') ?? 0,
       ),
       binding: MovieDetailBindings(),
+    ),
+    GetPage(
+      name: AppRoutes.movieAnalysis,
+      page: () => MovieAnalysisPage(
+        movieId: int.tryParse(Get.parameters['movieId'] ?? '') ?? 0,
+      ),
+      binding: MovieAnalysisBindings(),
     ),
     GetPage(
       name: AppRoutes.tvSeriesDetail,

@@ -5,7 +5,11 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/theme_extensions.dart';
-import '../../../../data/models/movie_detail_model.dart';
+// Bu dosyada film modelinden yalnızca Backdrop kullanılır; Images/Cast/
+// ExternalIds hem film hem kişi modelinde tanımlı olduğundan `show`
+// ile yalnız Backdrop alınır (ambiguous_import hatası ve ileride
+// oluşabilecek çakışmalar önlenir).
+import '../../../../data/models/movie_detail_model.dart' show Backdrop;
 import '../../../../data/models/person_detail_model.dart';
 import '../../movie_detail/widgets/image_gallery_page.dart';
 import '../../common/tmdb_image.dart';

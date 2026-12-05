@@ -4,6 +4,7 @@ class AppRoutes {
 
   static const String commonTitles = '/commonTitles';
   static const String movieDetail = '/movieDetail';
+  static const String movieAnalysis = '/movieAnalysis';
   static const String tvSeriesDetail = '/tvSeriesDetail';
   static const String tvSeasonDetail = '/tvSeasonDetail';
   static const String tvEpisodeDetail = '/tvEpisodeDetail';

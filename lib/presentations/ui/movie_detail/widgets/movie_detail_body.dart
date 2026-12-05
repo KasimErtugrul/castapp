@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../data/models/movie_detail_model.dart';
 import '../movie_detail_helpers.dart';
+import 'analysis_section.dart';
 import 'collection_section.dart';
 import 'credits_section.dart';
 import 'hero_section.dart';
@@ -32,6 +33,7 @@ class MovieDetailBody extends StatelessWidget {
     this.onOpenExternalUrl,
     this.onPlayVideo,
     this.onGenreTap,
+    this.onAnalyze,
   });
 
   final MovieDetailModel movie;
@@ -58,6 +60,9 @@ class MovieDetailBody extends StatelessWidget {
 
   /// Verilirse tür kartına basınca tür filmleri sayfası açılır.
   final void Function(Genre genre)? onGenreTap;
+
+  /// Verilirse "Psikoteknik Analiz" kartı + "Analiz Yap" butonu gösterilir.
+  final VoidCallback? onAnalyze;
 
   @override
   Widget build(BuildContext context) {
@@ -94,6 +99,10 @@ class MovieDetailBody extends StatelessWidget {
                 originCountries: originCountries,
                 spokenLangs: spokenLangs,
               ),
+              if (onAnalyze != null) ...[
+                const SizedBox(height: 24),
+                MovieAnalysisSection(onAnalyze: onAnalyze!),
+              ],
               const SizedBox(height: 24),
               MovieCreditsSection(
                 castList: castList,

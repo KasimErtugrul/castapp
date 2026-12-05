@@ -61,7 +61,7 @@ class _MovieDetailPageState extends State<MovieDetailPage> {
   MovieDetailController? _controller;
 
   /// Bu sayfanın film id'sine ait controller'ı bulur. Controller'lar film
-  /// başına ayrı örnek olarak (tag: movieDetail_<id>) kaydedilir; böylece
+  /// başına ayrı örnek olarak (tag: movieDetail_-id- kaydedilir; böylece
   /// A filminden B filmine geçişte B'nin kendi controller'ı kullanılır.
   MovieDetailController? _resolveController() {
     final found = _controller;
@@ -159,6 +159,18 @@ class _MovieDetailPageState extends State<MovieDetailPage> {
         'name': collectionName,
         'fromMovieId': widget.movieId,
       },
+    );
+  }
+
+  /// "Analiz Yap"a basıldığında psikoteknik analiz sayfasına gider.
+  /// Film modeli argümanla taşınır; analiz sayfası tekrar TMDB isteği atmaz.
+  void _handleAnalyze(MovieDetailModel movie) {
+    final id = movie.id;
+    if (id == null || id <= 0) return;
+
+    Get.toNamed(
+      '${AppRoutes.movieAnalysis}?movieId=$id',
+      arguments: <String, Object?>{'movie': movie},
     );
   }
 
@@ -291,6 +303,7 @@ class _MovieDetailPageState extends State<MovieDetailPage> {
                 onPlayVideo: (video) =>
                     _handleVideoPlay(controller, video, displayTitle),
                 onPersonTap: _handlePersonTap,
+                onAnalyze: () => _handleAnalyze(movie),
               ),
             ),
             _buildDynamicAppBar(context, displayTitle),
