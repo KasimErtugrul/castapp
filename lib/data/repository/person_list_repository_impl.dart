@@ -159,4 +159,13 @@ class PersonListRepositoryImpl implements PersonListRepository {
       throw Exception('Failed to fetch genre movies: $e');
     }
   }
+
+  @override
+  Future<GenreMoviesModel> getUpcomingTurkishMovies(int page) async {
+    try {
+      return await remoteDatasource.getUpcomingTurkishMovies(page);
+    } catch (e) {
+      throw Exception('Failed to fetch upcoming turkish movies: $e');
+    }
+  }
 }

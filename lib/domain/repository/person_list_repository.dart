@@ -61,4 +61,8 @@ abstract class PersonListRepository {
 
   /// Bir türün filmleri, TMDB discover ile sayfa sayfa (20'li).
   Future<GenreMoviesModel> getMoviesByGenre(int genreId, int page);
+
+  /// "Gelecek Filmler": bugünden itibaren vizyona girecek Türk filmleri
+  /// (TMDB discover, vizyon tarihi artan sıralı).
+  Future<GenreMoviesModel> getUpcomingTurkishMovies(int page);
 }

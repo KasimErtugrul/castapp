@@ -75,6 +75,10 @@ abstract class RemoteDatasource {
 
   /// Bir türün filmleri, TMDB discover/movie?with_genres ile sayfa sayfa.
   Future<GenreMoviesModel> getMoviesByGenre(int genreId, int page);
+
+  /// "Gelecek Filmler": bugünden itibaren vizyona girecek Türk filmleri,
+  /// vizyon tarihine göre artan sıralı (primary_release_date.asc).
+  Future<GenreMoviesModel> getUpcomingTurkishMovies(int page);
 }
 
 class RemoteDatasourceImpl extends RemoteDatasource {
@@ -493,6 +497,39 @@ class RemoteDatasourceImpl extends RemoteDatasource {
     } catch (e, stackTrace) {
       throw Exception(
         'Failed to fetch genre movies: $e Stack trace: $stackTrace',
+      );
+    }
+  }
+
+  @override
+  Future<GenreMoviesModel> getUpcomingTurkishMovies(int page) async {
+    try {
+      // release_date.gte her istekte güncel gün ile hesaplanır; böylece
+      // liste her zaman "bugünden itibaren gelecek filmler" olur.
+      final now = DateTime.now();
+      final dateKey =
+          '${now.year.toString().padLeft(4, '0')}-'
+          '${now.month.toString().padLeft(2, '0')}-'
+          '${now.day.toString().padLeft(2, '0')}';
+
+      final data = await _getDiscoverJson({
+        'include_adult': 'false',
+        'include_video': 'false',
+        'language': TmdbConfig.language,
+        'region': 'TR',
+        'release_date.gte': dateKey,
+        'sort_by': 'primary_release_date.asc',
+        'with_origin_country': 'TR',
+        'with_original_language': 'tr',
+        // 2|3 = sinema vizyonu (theatrical) release tipleri.
+        'with_release_type': '2|3',
+        'page': '$page',
+      }, page);
+
+      return GenreMoviesModel.fromJson(data);
+    } catch (e, stackTrace) {
+      throw Exception(
+        'Failed to fetch upcoming turkish movies: $e Stack trace: $stackTrace',
       );
     }
   }

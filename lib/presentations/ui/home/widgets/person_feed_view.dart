@@ -8,6 +8,7 @@ import '../../../../data/datasource/remote/remote_datasource.dart';
 import '../../common/error_view.dart';
 import '../../../controllers/person_list_controller.dart';
 import 'person_card_widget.dart';
+import 'upcoming_movies_timeline.dart';
 
 class PersonFeedView extends StatelessWidget {
   const PersonFeedView({
@@ -60,18 +61,41 @@ class PersonFeedView extends StatelessWidget {
 
       final showFooter = isMoreLoading || loadMoreError;
 
+      // "Gelecek Filmler" bölümü yalnızca Yerli tabında gösterilir:
+      // 1. Supabase sayfasının hemen altında, 2. sayfa öğelerinden önce.
+      // Konum sabit: controller.pageSize (1. sayfa uzunluğu). 1. sayfa
+      // yüklendiğinde liste sonuna düşer, 2. sayfa gelince tam ortaya
+      // oturur.
+      final timelineInsertIndex =
+          (localization == PersonLocalization.yerli && controller.pageSize > 0)
+          ? (controller.pageSize < items.length
+                ? controller.pageSize
+                : items.length)
+          : -1;
+      final hasTimeline = timelineInsertIndex >= 0;
+      final footerIndex = items.length + (hasTimeline ? 1 : 0);
+
       return RefreshIndicator(
         onRefresh: () => controller.refreshTab(localization),
         child: ListView.builder(
           controller: scrollController,
           padding: const EdgeInsets.fromLTRB(12, 12, 12, 20),
-          itemCount: items.length + (showFooter ? 1 : 0),
+          itemCount:
+              items.length + (hasTimeline ? 1 : 0) + (showFooter ? 1 : 0),
           itemBuilder: (context, index) {
-            if (index == items.length) {
+            if (index == footerIndex) {
               return _buildFooter(context, isMoreLoading, localization);
             }
 
-            final person = items[index];
+            if (index == timelineInsertIndex) {
+              return const UpcomingMoviesTimeline();
+            }
+
+            final personIndex =
+                (hasTimeline && index > timelineInsertIndex)
+                ? index - 1
+                : index;
+            final person = items[personIndex];
 
             // Kart oluşturulduğunda "görüldü" olarak işaretle
             // (biriktirilip toplu gönderilir).
