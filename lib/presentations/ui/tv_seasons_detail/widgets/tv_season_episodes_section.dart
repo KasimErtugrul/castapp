@@ -1,17 +1,53 @@
 // lib/presentations/ui/tv_season_detail/widgets/tv_season_episodes_section.dart
 // Sezonun bölüm listesi: kare görseli + numara + ad + tarih/süre/puan +
-// açılır özet + konuk oyuncular. Kartına basınca özet açılıp kapanır.
+// açılır özet + konuk oyuncular. Kartına basınca özet açılıp kapanır;
+// sağdaki ok butonuna (veya kare görseline) basınca bölüm detayı sayfası
+// açılır.
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
+import '../../../../app/routes/app_routes.dart';
 import '../../../../app/theme/theme_extensions.dart';
 import '../../../../data/models/tv_season_detail_model.dart';
 import '../../common/tmdb_image.dart';
 import '../../movie_detail/movie_detail_helpers.dart';
 
 class TvSeasonEpisodesSection extends StatelessWidget {
-  const TvSeasonEpisodesSection({super.key, required this.episodes});
+  const TvSeasonEpisodesSection({
+    super.key,
+    required this.episodes,
+    this.seriesId,
+    this.seasonNumber,
+  });
 
   final List<TvSeasonEpisode> episodes;
+
+  /// Verilirse bölüm kartlarında "bölüm detayına git" oku gösterilir ve
+  /// basınca /tvEpisodeDetail rotasına yönlendirilir.
+  final int? seriesId;
+  final int? seasonNumber;
+
+  bool get _canOpenDetail =>
+      seriesId != null && seriesId! > 0 && seasonNumber != null;
+
+  void _openEpisodeDetail(TvSeasonEpisode episode) {
+    final episodeNumber = episode.episodeNumber;
+    if (!_canOpenDetail || episodeNumber == null || episodeNumber <= 0) {
+      return;
+    }
+
+    Get.toNamed(
+      '${AppRoutes.tvEpisodeDetail}'
+      '?seriesId=$seriesId'
+      '&seasonNumber=$seasonNumber'
+      '&episodeNumber=$episodeNumber',
+      arguments: <String, Object?>{
+        'seriesId': seriesId,
+        'seasonNumber': seasonNumber,
+        'episodeNumber': episodeNumber,
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +72,12 @@ class TvSeasonEpisodesSection extends StatelessWidget {
           separatorBuilder: (_, _) => const SizedBox(height: 12),
           itemBuilder: (context, index) {
             final episode = episodes[index];
-            return _EpisodeCard(episode: episode);
+            return _EpisodeCard(
+              episode: episode,
+              canOpenDetail:
+                  _canOpenDetail && (episode.episodeNumber ?? 0) > 0,
+              onOpenDetail: () => _openEpisodeDetail(episode),
+            );
           },
         ),
       ],
@@ -45,9 +86,18 @@ class TvSeasonEpisodesSection extends StatelessWidget {
 }
 
 class _EpisodeCard extends StatefulWidget {
-  const _EpisodeCard({required this.episode});
+  const _EpisodeCard({
+    required this.episode,
+    required this.canOpenDetail,
+    required this.onOpenDetail,
+  });
 
   final TvSeasonEpisode episode;
+
+  /// Bölüm detayı sayfasına geçiş mümkün mü (dizi id'si + sezon no +
+  /// bölüm no biliniyor mu).
+  final bool canOpenDetail;
+  final VoidCallback onOpenDetail;
 
   @override
   State<_EpisodeCard> createState() => _EpisodeCardState();
@@ -93,13 +143,18 @@ class _EpisodeCardState extends State<_EpisodeCard> {
                 children: [
                   ClipRRect(
                     borderRadius: BorderRadius.circular(8),
-                    child: SizedBox(
-                      width: 120,
-                      height: 68,
-                      child: TmdbImage(
-                        path: ep.stillPath,
-                        size: 'w300',
-                        icon: Icons.tv_outlined,
+                    child: GestureDetector(
+                      onTap: widget.canOpenDetail
+                          ? widget.onOpenDetail
+                          : null,
+                      child: SizedBox(
+                        width: 120,
+                        height: 68,
+                        child: TmdbImage(
+                          path: ep.stillPath,
+                          size: 'w300',
+                          icon: Icons.tv_outlined,
+                        ),
                       ),
                     ),
                   ),
@@ -187,6 +242,15 @@ class _EpisodeCardState extends State<_EpisodeCard> {
                       ],
                     ),
                   ),
+                  if (widget.canOpenDetail)
+                    IconButton(
+                      tooltip: 'Bölüm detayına git',
+                      icon: Icon(
+                        Icons.chevron_right_rounded,
+                        color: context.scheme.onSurfaceVariant,
+                      ),
+                      onPressed: widget.onOpenDetail,
+                    ),
                 ],
               ),
               if (hasOverview || guests.isNotEmpty) ...[

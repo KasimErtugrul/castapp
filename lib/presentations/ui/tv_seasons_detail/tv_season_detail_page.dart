@@ -297,6 +297,7 @@ class _TvSeasonDetailPageState extends State<TvSeasonDetailPage> {
                 videos: videos,
                 displayTitle: displayTitle,
                 heroTitleKey: _heroTitleKey,
+                seriesId: widget.seriesId,
                 selectedCreditTab: _selectedCreditTab,
                 selectedMediaTab: _selectedMediaTab,
                 selectedProviderCountryIndex: _selectedProviderCountryIndex,

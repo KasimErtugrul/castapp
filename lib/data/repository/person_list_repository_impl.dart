@@ -8,6 +8,7 @@ import '../models/movie_detail_model.dart';
 import '../models/person_detail_model.dart';
 import '../models/person_list_model.dart';
 import '../models/person_search_model.dart';
+import '../models/tv_episode_detail_model.dart';
 import '../models/tv_season_detail_model.dart';
 import '../models/tv_series_detail_model.dart';
 
@@ -104,6 +105,23 @@ class PersonListRepositoryImpl implements PersonListRepository {
       return await remoteDatasource.getTvSeasonDetails(seriesId, seasonNumber);
     } catch (e) {
       throw Exception('Failed to fetch tv season details: $e');
+    }
+  }
+
+  @override
+  Future<TvEpisodeDetailModel> getTvEpisodeDetails(
+    int seriesId,
+    int seasonNumber,
+    int episodeNumber,
+  ) async {
+    try {
+      return await remoteDatasource.getTvEpisodeDetails(
+        seriesId,
+        seasonNumber,
+        episodeNumber,
+      );
+    } catch (e) {
+      throw Exception('Failed to fetch tv episode details: $e');
     }
   }
 

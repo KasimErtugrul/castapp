@@ -21,6 +21,7 @@ class TvSeasonDetailBody extends StatelessWidget {
     required this.videos,
     required this.displayTitle,
     required this.heroTitleKey,
+    this.seriesId,
     required this.selectedCreditTab,
     required this.selectedMediaTab,
     required this.selectedProviderCountryIndex,
@@ -34,6 +35,10 @@ class TvSeasonDetailBody extends StatelessWidget {
   });
 
   final TvSeasonDetailModel season;
+
+  /// Bölüm kartlarından bölüm detayına geçiş için dizi id'si (isteğe bağlı;
+  /// verilirse bölüm kartlarında "bölüm detayına git" oku gösterilir).
+  final int? seriesId;
 
   /// Medya "Videolar" sekmesinde gösterilecek liste (TMDB videos.results).
   final List<MovieDetailResult> videos;
@@ -193,7 +198,11 @@ class TvSeasonDetailBody extends StatelessWidget {
                 onPersonTap: _handleCreditPersonTap,
               ),
               const SizedBox(height: 24),
-              TvSeasonEpisodesSection(episodes: episodes),
+              TvSeasonEpisodesSection(
+                episodes: episodes,
+                seriesId: seriesId,
+                seasonNumber: season.seasonNumber,
+              ),
               const SizedBox(height: 24),
               MovieMediaSection(
                 backdrops: const <Backdrop>[],

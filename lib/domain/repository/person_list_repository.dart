@@ -7,6 +7,7 @@ import '../../data/models/movie_detail_model.dart';
 import '../../data/models/person_detail_model.dart';
 import '../../data/models/person_list_model.dart';
 import '../../data/models/person_search_model.dart';
+import '../../data/models/tv_episode_detail_model.dart';
 import '../../data/models/tv_season_detail_model.dart';
 import '../../data/models/tv_series_detail_model.dart';
 
@@ -31,6 +32,13 @@ abstract class PersonListRepository {
   Future<TvSeasonDetailModel> getTvSeasonDetails(
     int seriesId,
     int seasonNumber,
+  );
+
+  /// TV bölümü detayı + append_to_response ile ek veriler.
+  Future<TvEpisodeDetailModel> getTvEpisodeDetails(
+    int seriesId,
+    int seasonNumber,
+    int episodeNumber,
   );
 
   /// Filmin tüm dillerdeki videoları (orijinal dil + tr + en + dilsiz).

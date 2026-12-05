@@ -14,6 +14,7 @@ import '../../models/movie_detail_model.dart';
 import '../../models/person_detail_model.dart';
 import '../../models/person_list_model.dart';
 import '../../models/person_search_model.dart';
+import '../../models/tv_episode_detail_model.dart';
 import '../../models/tv_season_detail_model.dart';
 import '../../models/tv_series_detail_model.dart';
 import '../local/viewer_id_service.dart';
@@ -43,6 +44,14 @@ abstract class RemoteDatasource {
   Future<TvSeasonDetailModel> getTvSeasonDetails(
     int seriesId,
     int seasonNumber,
+  );
+
+  /// TV bölümü detayı + append_to_response (credits, external_ids,
+  /// images, videos).
+  Future<TvEpisodeDetailModel> getTvEpisodeDetails(
+    int seriesId,
+    int seasonNumber,
+    int episodeNumber,
   );
 
   Future<MovieCollectionDetailModel> getMovieCollectionDetails(
@@ -270,6 +279,53 @@ class RemoteDatasourceImpl extends RemoteDatasource {
     } catch (e, stackTrace) {
       throw Exception(
         'Failed to fetch tv season details: $e Stack trace: $stackTrace',
+      );
+    }
+  }
+
+  @override
+  Future<TvEpisodeDetailModel> getTvEpisodeDetails(
+    int seriesId,
+    int seasonNumber,
+    int episodeNumber,
+  ) async {
+    try {
+      // append_to_response ile tek istekte tüm ek veriler alınır.
+      // include_image_language: tr/en/dilsiz görselleri de getirir.
+      final uri = Uri.parse(
+        '${TmdbConfig.baseUrl}/tv/$seriesId/season/$seasonNumber/episode/$episodeNumber',
+      ).replace(
+        queryParameters: {
+          'language': TmdbConfig.language,
+          'append_to_response': 'credits,external_ids,images,videos',
+          'include_image_language': 'tr,en,null',
+        },
+      );
+
+      final res = await _http
+          .get(
+            uri,
+            headers: {
+              'Authorization': 'Bearer ${TmdbConfig.readAccessToken}',
+              'accept': 'application/json',
+            },
+          )
+          .timeout(_requestTimeout);
+
+      if (res.statusCode != 200) {
+        throw Exception(
+          'TMDB episode details request failed: HTTP ${res.statusCode}',
+        );
+      }
+
+      return TvEpisodeDetailModel.fromJson(
+        Map<String, dynamic>.from(
+          jsonDecode(utf8.decode(res.bodyBytes)) as Map,
+        ),
+      );
+    } catch (e, stackTrace) {
+      throw Exception(
+        'Failed to fetch tv episode details: $e Stack trace: $stackTrace',
       );
     }
   }

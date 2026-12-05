@@ -6,6 +6,7 @@ class AppRoutes {
   static const String movieDetail = '/movieDetail';
   static const String tvSeriesDetail = '/tvSeriesDetail';
   static const String tvSeasonDetail = '/tvSeasonDetail';
+  static const String tvEpisodeDetail = '/tvEpisodeDetail';
   static const String movieCollection = '/movieCollection';
   static const String genreMovies = '/genreMovies';
   static const String videoPlayer = '/videoPlayer';

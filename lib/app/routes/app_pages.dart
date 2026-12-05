@@ -9,11 +9,13 @@ import '../../presentations/ui/home/home_page.dart';
 import '../../presentations/ui/movie_collection/movie_collection_page.dart';
 import '../../presentations/ui/movie_detail/movie_detail_page.dart';
 import '../../presentations/ui/person_detail/person_detail_page.dart';
+import '../../presentations/ui/tv_episode_detail/tv_episode_detail_page.dart';
 import '../../presentations/ui/tv_seasons_detail/tv_season_detail_page.dart';
 import '../../presentations/ui/tv_series_detail/tv_series_detail_page.dart';
 import '../../presentations/ui/video_player/video_player_page.dart';
 import '../bindings/movie_detail_bindings.dart';
 import '../bindings/person_detail_bindings.dart';
+import '../bindings/tv_episode_detail_bindings.dart';
 import '../bindings/tv_season_detail_bindings.dart';
 import '../bindings/tv_series_detail_bindings.dart';
 import 'app_routes.dart';
@@ -62,6 +64,15 @@ class AppPages {
         seasonNumber: int.tryParse(Get.parameters['seasonNumber'] ?? '') ?? 0,
       ),
       binding: TvSeasonDetailBindings(),
+    ),
+    GetPage(
+      name: AppRoutes.tvEpisodeDetail,
+      page: () => TvEpisodeDetailPage(
+        seriesId: int.tryParse(Get.parameters['seriesId'] ?? '') ?? 0,
+        seasonNumber: int.tryParse(Get.parameters['seasonNumber'] ?? '') ?? 0,
+        episodeNumber: int.tryParse(Get.parameters['episodeNumber'] ?? '') ?? 0,
+      ),
+      binding: TvEpisodeDetailBindings(),
     ),
     GetPage(
       name: AppRoutes.movieCollection,
