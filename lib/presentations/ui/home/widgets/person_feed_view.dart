@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../../../app/settings/settings_service.dart';
 import '../../../../app/theme/theme_extensions.dart';
 import '../../../../data/datasource/remote/remote_datasource.dart';
 import '../../common/error_view.dart';
@@ -62,13 +63,21 @@ class PersonFeedView extends StatelessWidget {
 
       final showFooter = isMoreLoading || loadMoreError;
 
+      // Ayarlar > Ana Sayfa bölümündeki görünürlük tercihleri. Obx içinde
+      // okundukları için tercih değişince liste anında yeniden kurulur.
+      final settings = SettingsService.tryGet();
+      final showTimelinePref = settings?.showUpcomingTimeline.value ?? true;
+      final showTrendingPref = settings?.showTrendingSection.value ?? true;
+
       // "Gelecek Filmler" bölümü yalnızca Yerli tabında gösterilir:
       // 1. Supabase sayfasının hemen altında, 2. sayfa öğelerinden önce.
       // Konum sabit: controller.pageSize (1. sayfa uzunluğu). 1. sayfa
       // yüklendiğinde liste sonuna düşer, 2. sayfa gelince tam ortaya
       // oturur.
       final timelineInsertIndex =
-          (localization == PersonLocalization.yerli && controller.pageSize > 0)
+          (showTimelinePref &&
+              localization == PersonLocalization.yerli &&
+              controller.pageSize > 0)
           ? (controller.pageSize < items.length
                 ? controller.pageSize
                 : items.length)
@@ -82,7 +91,8 @@ class PersonFeedView extends StatelessWidget {
       // (1. sayfa uzunluğu). 1. sayfa yüklendiğinde liste sonuna düşer,
       // 2. sayfa gelince tam yerine oturur.
       final trendingInsertIndex =
-          (localization == PersonLocalization.yabanci &&
+          (showTrendingPref &&
+              localization == PersonLocalization.yabanci &&
               controller.pageSize > 0)
           ? (controller.pageSize < items.length
                 ? controller.pageSize

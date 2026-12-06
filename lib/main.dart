@@ -52,6 +52,31 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Tema kontrolcüsü varsa mod ve AMOLED tercihi reaktif izlenir:
+    // ayarlar sayfasındaki değişiklikler anında tüm uygulamaya yansır.
+    final themeCtrl = Get.isRegistered<ThemeController>()
+        ? Get.find<ThemeController>()
+        : null;
+    if (themeCtrl == null) {
+      return _materialApp(
+        themeMode: initialThemeMode,
+        darkTheme: AppTheme.dark,
+      );
+    }
+    return Obx(
+      () => _materialApp(
+        themeMode: themeCtrl.mode.value,
+        darkTheme: themeCtrl.amoled.value
+            ? AppTheme.darkAmoled
+            : AppTheme.dark,
+      ),
+    );
+  }
+
+  Widget _materialApp({
+    required ThemeMode themeMode,
+    required ThemeData darkTheme,
+  }) {
     return GetMaterialApp(
       title: 'CastApp',
       debugShowCheckedModeBanner: false,
@@ -71,8 +96,8 @@ class MyApp extends StatelessWidget {
         GlobalCupertinoLocalizations.delegate,
       ],
       theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
-      themeMode: initialThemeMode,
+      darkTheme: darkTheme,
+      themeMode: themeMode,
     );
   }
 }

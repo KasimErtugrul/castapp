@@ -5,6 +5,7 @@ import '../models/genre_movies_model.dart';
 import '../models/movie_collection_detail_model.dart';
 import '../models/movie_detail_all_lang_videos_model.dart';
 import '../models/movie_detail_model.dart';
+import '../models/multi_search_model.dart';
 import '../models/person_detail_model.dart';
 import '../models/person_list_model.dart';
 import '../models/person_search_model.dart';
@@ -179,6 +180,23 @@ class PersonListRepositoryImpl implements PersonListRepository {
       return await remoteDatasource.getTrendingPersons(timeWindow, page);
     } catch (e) {
       throw Exception('Failed to fetch trending persons: $e');
+    }
+  }
+
+  @override
+  Future<MultiSearchModel> searchMulti(
+    String query,
+    int page, {
+    bool includeAdult = false,
+  }) async {
+    try {
+      return await remoteDatasource.searchMulti(
+        query,
+        page,
+        includeAdult: includeAdult,
+      );
+    } catch (e) {
+      throw Exception('Failed to fetch multi search: $e');
     }
   }
 }

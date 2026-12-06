@@ -4,6 +4,7 @@ import '../../data/models/genre_movies_model.dart';
 import '../../data/models/movie_collection_detail_model.dart';
 import '../../data/models/movie_detail_all_lang_videos_model.dart';
 import '../../data/models/movie_detail_model.dart';
+import '../../data/models/multi_search_model.dart';
 import '../../data/models/person_detail_model.dart';
 import '../../data/models/person_list_model.dart';
 import '../../data/models/person_search_model.dart';
@@ -72,4 +73,11 @@ abstract class PersonListRepository {
     String timeWindow,
     int page,
   );
+
+  /// TMDB /search/multi: film + dizi + kişi karışık arama.
+  Future<MultiSearchModel> searchMulti(
+    String query,
+    int page, {
+    bool includeAdult = false,
+  });
 }

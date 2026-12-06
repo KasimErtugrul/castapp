@@ -8,6 +8,7 @@ import 'package:get/get.dart';
 
 import '../../../../app/routes/app_routes.dart';
 import '../../../../app/theme/theme_extensions.dart';
+import '../../../../app/settings/settings_service.dart';
 import '../../../../data/models/person_list_model.dart';
 import '../../common/tmdb_image.dart';
 import 'info_chip.dart';
@@ -253,7 +254,7 @@ class _PersonInstagramCardState extends State<PersonInstagramCard> {
           fit: StackFit.expand,
           children: [
             AnimatedSwitcher(
-              duration: const Duration(milliseconds: 200),
+              duration: appMotion(200),
               child: SizedBox.expand(
                 key: ValueKey('poster-${current?.id}-${current?.mediaType}'),
                 child: TmdbImage(

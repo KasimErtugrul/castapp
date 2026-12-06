@@ -12,6 +12,10 @@ abstract final class AppTheme {
   static final ThemeData light = _build(_lightScheme, AppColors.light);
   static final ThemeData dark = _build(_darkScheme, AppColors.dark);
 
+  /// AMOLED koyu tema: koyu şemanın yüzeyleri saf siyaha çekilmiş hâli.
+  /// Ayarlar > Görünüm > "Saf siyah koyu tema" tercihiyle seçilir.
+  static final ThemeData darkAmoled = _build(_darkAmoledScheme, AppColors.dark);
+
   // ---------------------------------------------------------------------------
   // Renk şemaları
   // ---------------------------------------------------------------------------
@@ -83,6 +87,46 @@ abstract final class AppTheme {
     surfaceBright: Color(0xFF363A3C),
     outline: Color(0xFF8E90A2),
     outlineVariant: Color(0xFF434655),
+    shadow: Color(0xFF000000),
+    scrim: Color(0xFF000000),
+    inverseSurface: Color(0xFFE1E3E5),
+    onInverseSurface: Color(0xFF2D3133),
+    inversePrimary: Color(0xFF0037B0),
+    surfaceTint: Color(0xFFB7C4FF),
+  );
+
+  /// Koyu şemanın kopyası; yüzey renkleri saf siyah + gri tonlarına çekilir.
+  /// Diğer renkler (primary, secondary...) koyu temayla aynıdır.
+  static const ColorScheme _darkAmoledScheme = ColorScheme(
+    brightness: Brightness.dark,
+    primary: Color(0xFFB7C4FF),
+    onPrimary: Color(0xFF00227C),
+    primaryContainer: Color(0xFF0037B0),
+    onPrimaryContainer: Color(0xFFDCE1FF),
+    secondary: Color(0xFFFFB4AB),
+    onSecondary: Color(0xFF690006),
+    secondaryContainer: Color(0xFF93000C),
+    onSecondaryContainer: Color(0xFFFFDAD5),
+    tertiary: Color(0xFFFFB95C),
+    onTertiary: Color(0xFF462A00),
+    tertiaryContainer: Color(0xFF663E00),
+    onTertiaryContainer: Color(0xFFFFDDB0),
+    error: Color(0xFFFFB4AB),
+    onError: Color(0xFF690005),
+    errorContainer: Color(0xFF93000A),
+    onErrorContainer: Color(0xFFFFDAD6),
+    surface: Color(0xFF000000),
+    onSurface: Color(0xFFE1E3E5),
+    onSurfaceVariant: Color(0xFFC4C5D7),
+    surfaceContainerLowest: Color(0xFF000000),
+    surfaceContainerLow: Color(0xFF0A0C0D),
+    surfaceContainer: Color(0xFF0F1112),
+    surfaceContainerHigh: Color(0xFF17191B),
+    surfaceContainerHighest: Color(0xFF222426),
+    surfaceDim: Color(0xFF000000),
+    surfaceBright: Color(0xFF2A2D2F),
+    outline: Color(0xFF8E90A2),
+    outlineVariant: Color(0xFF313438),
     shadow: Color(0xFF000000),
     scrim: Color(0xFF000000),
     inverseSurface: Color(0xFFE1E3E5),

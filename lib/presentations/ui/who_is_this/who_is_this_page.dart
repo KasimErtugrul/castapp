@@ -8,6 +8,7 @@ import 'package:get/get.dart';
 
 import '../../../app/theme/theme_extensions.dart';
 import '../../../app/utils/page_history_service.dart';
+import '../../../app/settings/settings_service.dart';
 import '../../controllers/who_is_this_controller.dart';
 import '../common/error_view.dart';
 import '../page_stack/page_stack_sheet.dart';
@@ -88,7 +89,7 @@ class _WhoIsThisPageState extends State<WhoIsThisPage> {
           ),
           // Alt güvenli alanı her faz kendi yönetir (alt çubuk / liste dolgusu).
           body: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 220),
+            duration: appMotion(220),
             child: _buildPhase(phase),
           ),
         ),

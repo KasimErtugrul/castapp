@@ -13,6 +13,7 @@ import 'package:get/get.dart';
 import '../../../app/routes/app_routes.dart';
 import '../../../app/theme/theme_extensions.dart';
 import '../../../app/utils/page_history_service.dart';
+import '../../../app/settings/settings_service.dart';
 import '../../../data/models/movie_detail_model.dart';
 import '../../../data/models/tv_season_detail_model.dart';
 import '../../controllers/tv_season_detail_controller.dart';
@@ -327,7 +328,7 @@ class _TvSeasonDetailPageState extends State<TvSeasonDetailPage> {
     final showSolidBar = _showAppBarTitle;
 
     return AnimatedContainer(
-      duration: const Duration(milliseconds: 150),
+      duration: appMotion(150),
       curve: Curves.easeOut,
       padding: EdgeInsets.only(top: topPadding, left: 16, right: 16, bottom: 8),
       decoration: BoxDecoration(
@@ -365,7 +366,7 @@ class _TvSeasonDetailPageState extends State<TvSeasonDetailPage> {
             Expanded(
               child: AnimatedOpacity(
                 opacity: showSolidBar ? 1.0 : 0.0,
-                duration: const Duration(milliseconds: 150),
+                duration: appMotion(150),
                 curve: Curves.easeOut,
                 child: Text(
                   title,

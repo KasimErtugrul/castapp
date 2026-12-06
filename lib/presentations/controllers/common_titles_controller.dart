@@ -19,7 +19,13 @@ class CommonTitlesController extends GetxController {
   static const int searchLimit = 15;
   static const int resultLimit = 50;
   static const Duration debounceTime = Duration(milliseconds: 400);
-  static const Duration autoSearchDelay = Duration(milliseconds: 500);
+
+  /// Ayarlar > Arama > "Otomatik arama gecikmesi". Ayar servisi yoksa
+  /// 500 ms yedeği kullanılır.
+  Duration get autoSearchDelay => Duration(
+    milliseconds:
+        SettingsService.tryGet()?.autoSearchDelayMs.value ?? 500,
+  );
 
   final RxList<PersonSearchModel> selectedPeople = <PersonSearchModel>[].obs;
   final RxList<CommonTitleModel> titles = <CommonTitleModel>[].obs;

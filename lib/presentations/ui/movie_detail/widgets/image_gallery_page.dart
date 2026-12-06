@@ -8,6 +8,7 @@ import 'package:get/get.dart';
 
 import '../../../../app/theme/theme_extensions.dart';
 import '../../../../app/utils/page_history_service.dart';
+import '../../../../app/settings/settings_service.dart';
 import '../../../../data/models/movie_detail_model.dart';
 import '../movie_detail_helpers.dart';
 
@@ -110,7 +111,7 @@ class _ImageGalleryPageState extends State<ImageGalleryPage>
   void _selectThumb(int newIndex) {
     _pageController.animateToPage(
       newIndex,
-      duration: const Duration(milliseconds: 300),
+      duration: appMotion(300),
       curve: Curves.easeOut,
     );
   }
@@ -123,7 +124,7 @@ class _ImageGalleryPageState extends State<ImageGalleryPage>
         newIndex * (_thumbWidth + _thumbGap) + _thumbWidth / 2 - viewport / 2;
     _thumbController.animateTo(
       target.clamp(0.0, _thumbController.position.maxScrollExtent),
-      duration: const Duration(milliseconds: 250),
+      duration: appMotion(250),
       curve: Curves.easeOut,
     );
   }
@@ -150,7 +151,7 @@ class _ImageGalleryPageState extends State<ImageGalleryPage>
     _zoomAnim?.dispose();
     final anim = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 200),
+      duration: appMotion(200),
     );
     _zoomAnim = anim;
     final tween = Matrix4Tween(

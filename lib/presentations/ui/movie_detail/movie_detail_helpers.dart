@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../../app/settings/settings_service.dart';
 import '../../../data/models/movie_detail_model.dart';
 
 /// Görsel (backdrop) üstü katmanlar: tema ne olursa olsun koyu zemin +
@@ -13,7 +14,8 @@ const Color movieOnImage = Color(0xFFEFF1F3);
 String? movieImageUrl(String? path, {String size = 'w500'}) {
   if (path == null || path.trim().isEmpty) return null;
   final clean = path.startsWith('/') ? path : '/$path';
-  return 'https://image.tmdb.org/t/p/$size$clean';
+  final adjusted = SettingsService.adjustImageSize(size);
+  return 'https://image.tmdb.org/t/p/$adjusted$clean';
 }
 
 String movieFormatDate(DateTime? date, {String pattern = 'd MMM yyyy'}) {

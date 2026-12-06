@@ -1,8 +1,12 @@
 // lib/presentations/ui/settings/settings_page.dart
-// Ayarlar: Görünüm, Gezinme, Arama, Kişi Takvimi, Oyun, Veri & Gizlilik,
-// Hakkında. Tüm tercihler SettingsService üzerinden anında kalıcılaşır;
-// yıkıcı işlemler (önbellek temizleme, kimlik sıfırlama, rekor silme)
-// onay diyaloğu ister.
+// Ayarlar: Görünüm, Video, Ana Sayfa, Arama ve Listeler, Kişi Takvimi,
+// Oyun, Veri & Gizlilik, Hakkında. Tüm tercihler SettingsService üzerinden
+// anında kalıcılaşır; yıkıcı işlemler (önbellek temizleme, kimlik sıfırlama,
+// rekor silme, ayarları sıfırlama) onay diyaloğu ister.
+//
+// Amaç: uygulamadaki tüm kullanıcıya görünür davranışın tek ekrandan
+// kontrol edilebilmesi. Her satırın açıklaması neyi etkilediğini ve
+// ne zaman devreye girdiğini belirtir.
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
@@ -66,7 +70,9 @@ class _SettingsPageState extends State<SettingsPage> {
         children: [
           _buildAppearanceSection(context),
           const SizedBox(height: 14),
-          _buildNavigationSection(context),
+          _buildVideoSection(context),
+          const SizedBox(height: 14),
+          _buildHomeSection(context),
           const SizedBox(height: 14),
           _buildSearchSection(context),
           const SizedBox(height: 14),
@@ -94,30 +100,89 @@ class _SettingsPageState extends State<SettingsPage> {
       title: 'Görünüm',
       children: [
         const _TileSubtitle(
-          'Uygulama teması; seçim cihazda kalıcı olarak saklanır.',
+          'Tema, görsel kalitesi, animasyon ve titreşim tercihleriniz '
+          'cihazda kalıcı olarak saklanır.',
         ),
         const SizedBox(height: 10),
         Obx(
-          () => SegmentedButton<ThemeMode>(
+          () => _SegmentTile<ThemeMode>(
+            title: 'Tema',
+            value: controller.mode.value,
+            onChanged: (m) => controller.setMode(m),
             segments: const [
-              ButtonSegment(
-                value: ThemeMode.system,
-                icon: Icon(Icons.brightness_auto_outlined),
-                label: Text('Sistem'),
+              _SegmentOption(
+                ThemeMode.system,
+                'Sistem',
+                icon: Icons.brightness_auto_outlined,
               ),
-              ButtonSegment(
-                value: ThemeMode.light,
-                icon: Icon(Icons.light_mode_outlined),
-                label: Text('Açık'),
+              _SegmentOption(
+                ThemeMode.light,
+                'Açık',
+                icon: Icons.light_mode_outlined,
               ),
-              ButtonSegment(
-                value: ThemeMode.dark,
-                icon: Icon(Icons.dark_mode_outlined),
-                label: Text('Koyu'),
+              _SegmentOption(
+                ThemeMode.dark,
+                'Koyu',
+                icon: Icons.dark_mode_outlined,
               ),
             ],
-            selected: {controller.mode.value},
-            onSelectionChanged: (modes) => controller.setMode(modes.first),
+          ),
+        ),
+        Obx(
+          () => _SwitchTile(
+            title: 'Saf siyah koyu tema (AMOLED)',
+            subtitle:
+                'Koyu temada arka planları saf siyaha çeker; OLED '
+                'ekranlarda pil tasarrufu sağlar. Açık temada etkisi yoktur.',
+            value: controller.amoled.value,
+            onChanged: (v) => controller.setAmoled(v),
+          ),
+        ),
+        const Divider(height: 20),
+        Obx(
+          () => _SegmentTile<String>(
+            title: 'Görsel kalitesi',
+            value: _settings?.imageQuality.value ?? 'normal',
+            onChanged: (v) => _settings?.setImageQuality(v),
+            segments: const [
+              _SegmentOption('low', 'Düşük'),
+              _SegmentOption('normal', 'Normal'),
+              _SegmentOption('high', 'Yüksek'),
+            ],
+          ),
+        ),
+        const _TileSubtitle(
+          'Poster, profil ve arka plan görsellerinin çözünürlüğü. '
+          'Düşük: veri tasarrufu ve hızlı yükleme, Yüksek: en net görüntü. '
+          'Görseller bir sonraki yüklenişte yeni boyutla gelir; önbelleği '
+          'temizlemek anında uygular.',
+        ),
+        const SizedBox(height: 10),
+        Obx(
+          () => _SegmentTile<String>(
+            title: 'Animasyon hızı',
+            value: _settings?.animationSpeed.value ?? 'normal',
+            onChanged: (v) => _settings?.setAnimationSpeed(v),
+            segments: const [
+              _SegmentOption('normal', 'Normal'),
+              _SegmentOption('fast', 'Hızlı'),
+              _SegmentOption('off', 'Kapalı'),
+            ],
+          ),
+        ),
+        const _TileSubtitle(
+          'Kart geçişleri, sekme değişimleri ve galeri geçişleri dahil tüm '
+          'geçiş animasyonlarını hızlandırır veya tamamen kapatır.',
+        ),
+        const SizedBox(height: 10),
+        Obx(
+          () => _SwitchTile(
+            title: 'Titreşim geri bildirimi',
+            subtitle:
+                'Sekme geçişleri ve "Kim Bu?" oyunundaki doğru / yanlış / '
+                'ipucu geri bildirimlerinde kısa titreşim gönderir.',
+            value: _settings?.hapticFeedback.value ?? true,
+            onChanged: (v) => _settings?.setHapticFeedback(v),
           ),
         ),
       ],
@@ -125,41 +190,170 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   // ---------------------------------------------------------------------------
-  // 2. Gezinme ve Açık Sayfalar
+  // 2. Video
   // ---------------------------------------------------------------------------
 
-  Widget _buildNavigationSection(BuildContext context) {
+  Widget _buildVideoSection(BuildContext context) {
+    if (_settings == null) return const SizedBox.shrink();
+
     return _Section(
-      icon: Icons.layers_outlined,
-      title: 'Gezinme ve Açık Sayfalar',
+      icon: Icons.play_circle_outline,
+      title: 'Video',
       children: [
-        _StatTile(
-          icon: Icons.web_stories_outlined,
-          label: 'Şu an açık sayfa',
-          value: '$_openPageCount',
-          subtitle: '"Açık Sayfalar" panelinde listelenen sayfalar.',
+        const _TileSubtitle(
+          'Film ve dizi detaylarındaki fragman / video oynatıcısının '
+          'davranışı. Yeni oynatıcı açılışında geçerli olur.',
         ),
-        _ActionTile(
-          icon: Icons.filter_none_outlined,
-          title: 'Tüm açık sayfaları kapat',
-          subtitle: 'Ana sayfaya döner; ara sayfaların state\'i silinir.',
-          onTap: () {
-            final navigator = Get.key.currentState;
-            if (navigator != null) navigator.popUntil((r) => r.isFirst);
-            _refreshStats();
-            Get.snackbar(
-              'Sayfalar Kapatıldı',
-              'Ana sayfa dışındaki tüm sayfalar kapatıldı.',
-              snackPosition: SnackPosition.BOTTOM,
-            );
-          },
+        Obx(
+          () => _SwitchTile(
+            title: 'Videoları otomatik oynat',
+            subtitle:
+                'Oynatıcı açıldığında seçili video kendiliğinden başlar. '
+                'Kapalıyken oynatma düğmesine siz basarsınız.',
+            value: _settings.videoAutoplay.value,
+            onChanged: (v) => _settings.setVideoAutoplay(v),
+          ),
+        ),
+        Obx(
+          () => _SwitchTile(
+            title: 'Altyazıları göster',
+            subtitle:
+                'YouTube altyazısı varsa video üzerinde gösterilir '
+                '(varsayılan: kapalı).',
+            value: _settings.videoCaptions.value,
+            onChanged: (v) => _settings.setVideoCaptions(v),
+          ),
+        ),
+        Obx(
+          () => _SwitchTile(
+            title: 'Sessiz başlat',
+            subtitle:
+                'Videolar sesi kapalı başlar; sesi oynatıcıdan açarsınız. '
+                'Herkese açık ortamlar için uygundur.',
+            value: _settings.videoStartMuted.value,
+            onChanged: (v) => _settings.setVideoStartMuted(v),
+          ),
         ),
       ],
     );
   }
 
   // ---------------------------------------------------------------------------
-  // 3. Arama ve Listeler
+  // 3. Ana Sayfa
+  // ---------------------------------------------------------------------------
+
+  Widget _buildHomeSection(BuildContext context) {
+    if (_settings == null) return const SizedBox.shrink();
+
+    return _Section(
+      icon: Icons.home_outlined,
+      title: 'Ana Sayfa',
+      children: [
+        const _TileSubtitle(
+          'Kişi akışı, sekmeler ve ana sayfa bölümlerinin davranışı.',
+        ),
+        Obx(
+          () => _SegmentTile<String>(
+            title: 'Açılış sekmesi',
+            value: _settings.homeTabDefault.value,
+            onChanged: (v) => _settings.setDefaultHomeTab(v),
+            segments: const [
+              _SegmentOption('yerli', 'Yerli'),
+              _SegmentOption('yabanci', 'Yabancı'),
+              _SegmentOption('karisik', 'Karışık'),
+            ],
+          ),
+        ),
+        Obx(
+          () => _SwitchTile(
+            title: 'Son sekmeyi hatırla',
+            subtitle:
+                'Açılış sekmesi tercihi yerine, uygulamayı son '
+                'kapatırken açık olan sekme ile başlar.',
+            value: _settings.rememberHomeTab.value,
+            onChanged: (v) => _settings.setRememberHomeTab(v),
+          ),
+        ),
+        Obx(() {
+          if (!_settings.rememberHomeTab.value) {
+            return const SizedBox.shrink();
+          }
+          return _StatTile(
+            icon: Icons.bookmark_outline,
+            label: 'Kayıtlı sekme',
+            value: _homeTabLabel(_settings.savedHomeTab.value),
+            subtitle: 'Uygulama bu sekmeyle açılacak.',
+          );
+        }),
+        const Divider(height: 20),
+        Obx(
+          () => _SliderTile(
+            title: 'Sayfa başına kişi sayısı',
+            valueText: '${_settings.homePageSize.value} kişi',
+            subtitle:
+                'Her sayfada yüklenecek kişi kartı sayısı (5-30). Liste '
+                'başına yeni değeri bir sonraki oturumda uygulanır.',
+            value: _settings.homePageSize.value.toDouble(),
+            min: SettingsService.minHomePageSize.toDouble(),
+            max: SettingsService.maxHomePageSize.toDouble(),
+            divisions: SettingsService.maxHomePageSize -
+                SettingsService.minHomePageSize,
+            onChanged: (v) => _settings.setHomePageSize(v.round()),
+          ),
+        ),
+        Obx(
+          () => _SwitchTile(
+            title: '"Gelecek Filmler" zaman çizelgesi',
+            subtitle:
+                'Yerli sekmesinde ilk sayfanın altında yatay kaydırmalı '
+                'yakın gelecek filmler şeridi gösterilir.',
+            value: _settings.showUpcomingTimeline.value,
+            onChanged: (v) => _settings.setShowUpcomingTimeline(v),
+          ),
+        ),
+        Obx(
+          () => _SwitchTile(
+            title: '"Trend Oyuncular" bölümü',
+            subtitle:
+                'Yabancı sekmesinde ilk sayfanın altında TMDB trend '
+                'oyuncu şeridi gösterilir.',
+            value: _settings.showTrendingSection.value,
+            onChanged: (v) => _settings.setShowTrendingSection(v),
+          ),
+        ),
+        Obx(
+          () => _SegmentTile<String>(
+            title: 'Trend penceresi',
+            value: _settings.trendingWindow.value,
+            onChanged: (v) => _settings.setTrendingWindow(v),
+            segments: const [
+              _SegmentOption('day', 'Günlük'),
+              _SegmentOption('week', 'Haftalık'),
+            ],
+          ),
+        ),
+        const _TileSubtitle(
+          '"Trend Oyuncular" bölümünün açılıştaki zaman penceresi. '
+          'Bölüm içinde Günlük / Haftalık geçişi yapabilirsiniz; bu tercih '
+          'sadece başlangıç penceresini belirler.',
+        ),
+      ],
+    );
+  }
+
+  static String _homeTabLabel(String name) {
+    switch (name) {
+      case 'yabanci':
+        return 'Yabancı';
+      case 'karisik':
+        return 'Karışık';
+      default:
+        return 'Yerli';
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // 4. Arama ve Listeler
   // ---------------------------------------------------------------------------
 
   Widget _buildSearchSection(BuildContext context) {
@@ -170,19 +364,41 @@ class _SettingsPageState extends State<SettingsPage> {
       title: 'Arama ve Listeler',
       children: [
         const _TileSubtitle(
-          'Ortak Yapımlar sayfasındaki kişi arama ve otomatik listeleme davranışı.',
+          'Ortak Yapımlar sayfasındaki kişi arama ve otomatik listeleme '
+          'davranışı. Değişiklikler açık ekranlara anında yansır.',
         ),
         Obx(
           () => _SwitchTile(
             title: 'Seçim değişince otomatik ara',
             subtitle:
-                'Kişi seçip çıkardığınızda ortak yapımlar '
-                '${_settings.searchDebounceMs.value} ms ek beklemeyle '
-                'otomatik listelenir. Kapalıyken "Ortak Filmleri Ara" '
-                'butonunu sizin basmanız gerekir.',
+                'Kişi seçip çıkardığınızda ortak yapımlar otomatik '
+                'listelenir. Kapalıyken "Ortak Filmleri Ara" butonunu '
+                'sizin basmanız gerekir.',
             value: _settings.autoFindCommonTitles.value,
             onChanged: (v) => _settings.setAutoFindCommonTitles(v),
           ),
+        ),
+        Obx(
+          () => _SliderTile(
+            title: 'Otomatik arama gecikmesi',
+            valueText: '${_settings.autoSearchDelayMs.value} ms',
+            subtitle:
+                'Otomatik arama açıksa seçim değişikliğinden sonra '
+                'aramanın tetiklenmesi için beklenen süre.',
+            value: _settings.autoSearchDelayMs.value.toDouble(),
+            min: SettingsService.minAutoSearchDelayMs.toDouble(),
+            max: SettingsService.maxAutoSearchDelayMs.toDouble(),
+            divisions: (SettingsService.maxAutoSearchDelayMs -
+                    SettingsService.minAutoSearchDelayMs) ~/
+                100,
+            onChanged: (v) =>
+                _settings.setAutoSearchDelayMs((v / 100).round() * 100),
+          ),
+        ),
+        const Divider(height: 20),
+        const _TileSubtitle(
+          'Kişi araması: Ortak Yapımlar arama panelinde geçerlidir. '
+          'Hassasiyet değişince açık arama ekranları kendini günceller.',
         ),
         Obx(
           () => _SliderTile(
@@ -220,7 +436,7 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   // ---------------------------------------------------------------------------
-  // 4. Kişi Takvimi
+  // 5. Kişi Takvimi
   // ---------------------------------------------------------------------------
 
   Widget _buildEventFilterSection(BuildContext context) {
@@ -267,15 +483,48 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   // ---------------------------------------------------------------------------
-  // 5. Oyun (Kim Bu?)
+  // 6. Oyun (Kim Bu?)
   // ---------------------------------------------------------------------------
 
   Widget _buildGameSection(BuildContext context) {
+    if (_settings == null) return const SizedBox.shrink();
+
     return _Section(
       icon: Icons.quiz_outlined,
       title: 'Oyun — Kim Bu?',
       children: [
-        // Rekorlar: controller açık değilse kalıcı depodan okunur.
+        const _TileSubtitle(
+          'Tur yapısı tercihleri yeni başlayan turda geçerli olur; '
+          'devam eden bir tur etkilenmez.',
+        ),
+        Obx(
+          () => _SliderTile(
+            title: 'Tur soru sayısı',
+            valueText: '${_settings.quizRoundSize.value} soru',
+            subtitle:
+                'Bir turda sorulacak kişi sayısı (5-20). Daha uzun tur, '
+                'daha yüksek rekor puanı demektir.',
+            value: _settings.quizRoundSize.value.toDouble(),
+            min: SettingsService.minQuizRoundSize.toDouble(),
+            max: SettingsService.maxQuizRoundSize.toDouble(),
+            divisions: SettingsService.maxQuizRoundSize -
+                SettingsService.minQuizRoundSize,
+            onChanged: (v) => _settings.setQuizRoundSize(v.round()),
+          ),
+        ),
+        Obx(
+          () => _SwitchTile(
+            title: 'İpuçları',
+            subtitle:
+                'Soru başına 3 ipucu hakkı: meslek/cinsiyet, şık eleme, '
+                'bulanık fotoğraf. Her ipucu puanı düşürür. Kapalıyken '
+                'ipucu düğmesi devre dışı kalır ve puanlar tam verilir.',
+            value: _settings.quizHintsEnabled.value,
+            onChanged: (v) => _settings.setQuizHintsEnabled(v),
+          ),
+        ),
+        const Divider(height: 20),
+        const _TileSubtitle('Dört zorluk seviyesindeki en iyi skorlarınız.'),
         for (final level in QuizLevel.values)
           _FutureStatTile<int?>(
             icon: level.icon,
@@ -333,10 +582,12 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   // ---------------------------------------------------------------------------
-  // 6. Veri ve Gizlilik
+  // 7. Veri ve Gizlilik
   // ---------------------------------------------------------------------------
 
   Widget _buildDataSection(BuildContext context) {
+    if (_settings == null) return const SizedBox.shrink();
+
     return _Section(
       icon: Icons.storage_outlined,
       title: 'Veri ve Gizlilik',
@@ -350,7 +601,9 @@ class _SettingsPageState extends State<SettingsPage> {
         _ActionTile(
           icon: Icons.cleaning_services_outlined,
           title: 'Görüntü önbelleğini temizle',
-          subtitle: 'Bellek ve diskteki önbelleklenmiş görseller silinir.',
+          subtitle:
+              'Bellek ve diskteki önbelleklenmiş görseller silinir; '
+              '"Görsel kalitesi" tercihi de anında uygulanır.',
           onTap: () async {
             final bytes = _memCacheBytes;
             PaintingBinding.instance.imageCache.clear();
@@ -371,6 +624,30 @@ class _SettingsPageState extends State<SettingsPage> {
             );
           },
         ),
+        const Divider(height: 20),
+        Obx(
+          () => _SwitchTile(
+            title: '"Görüldü" bildirimi gönder',
+            subtitle:
+                'Ana sayfada gördüğünüz kişi kartları sunucuya bildirilir '
+                've "görülen kişiler" geçmişiniz güncellenir. Kapatınca '
+                'görüntüleme bilgisi hiçbir yerde biriktirilmez.',
+            value: _settings.markSeenEnabled.value,
+            onChanged: (v) => _settings.setMarkSeenEnabled(v),
+          ),
+        ),
+        Obx(
+          () => _SwitchTile(
+            title: 'Ayrıntılı günlük kaydı',
+            subtitle:
+                'Arama ve ortak yapımlar isteklerinin ham yanıtları '
+                'geliştirici günlüğüne yazılır. Normal kullanımda '
+                'kapalı kalması önerilir.',
+            value: _settings.debugLogging.value,
+            onChanged: (v) => _settings.setDebugLogging(v),
+          ),
+        ),
+        const Divider(height: 20),
         _ViewerIdTile(
           viewerId: _viewerId,
           onCopied: () => Get.snackbar(
@@ -402,7 +679,7 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   // ---------------------------------------------------------------------------
-  // 7. Hakkında
+  // 8. Hakkında
   // ---------------------------------------------------------------------------
 
   Widget _buildAboutSection(BuildContext context) {
@@ -453,8 +730,9 @@ class _SettingsPageState extends State<SettingsPage> {
             context,
             title: 'Ayarlar sıfırlansın mı?',
             message:
-                'Tema dışındaki tüm tercihler varsayılan değerlerine '
-                'döndürülür.',
+                'Tema dışındaki tüm tercihler (görünüm, video, ana sayfa, '
+                'arama, takvim, oyun, gizlilik) varsayılan değerlerine '
+                'döndürülür. Rekorlarınız ve cihaz kimliğiniz korunur.',
             actionText: 'Sıfırla',
             onConfirm: () async {
               await SettingsService.tryGet()?.resetAll();
@@ -607,6 +885,53 @@ class _SwitchTile extends StatelessWidget {
       ),
       value: value,
       onChanged: onChanged,
+    );
+  }
+}
+
+/// Seçenek tanımı: [label] görünen metin, [icon] isteğe bağlı simge.
+class _SegmentOption<T> {
+  const _SegmentOption(this.value, this.label, {this.icon});
+
+  final T value;
+  final String label;
+  final IconData? icon;
+}
+
+/// Başlıklı segment düğmesi satırı (seçim sağda değer metniyle gösterilir).
+class _SegmentTile<T> extends StatelessWidget {
+  const _SegmentTile({
+    required this.title,
+    required this.value,
+    required this.segments,
+    required this.onChanged,
+  });
+
+  final String title;
+  final T value;
+  final List<_SegmentOption<T>> segments;
+  final ValueChanged<T> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(title, style: const TextStyle(fontSize: 14)),
+        const SizedBox(height: 8),
+        SegmentedButton<T>(
+          segments: [
+            for (final option in segments)
+              ButtonSegment<T>(
+                value: option.value,
+                label: Text(option.label),
+                icon: option.icon == null ? null : Icon(option.icon),
+              ),
+          ],
+          selected: {value},
+          onSelectionChanged: (selection) => onChanged(selection.first),
+        ),
+      ],
     );
   }
 }

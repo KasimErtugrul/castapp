@@ -1,9 +1,11 @@
 // lib/presentations/ui/home/home_page.dart
 // Ana sayfa: Yerli / Yabancı / Karışık sekmeleri ve sonsuz kaydırma dinleyicileri.
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 
 import '../../../app/routes/app_routes.dart';
+import '../../../app/settings/settings_service.dart';
 import '../../../app/theme/theme_extensions.dart';
 import '../../../app/theme/theme_mode_button.dart';
 import '../../../data/datasource/remote/remote_datasource.dart';
@@ -41,9 +43,15 @@ class _MyHomePageState extends State<MyHomePage>
     );
 
     _tabController.addListener(() {
-      if (!_tabController.indexIsChanging) {
-        _controller.onTabChanged(_tabController.index);
+      // Sekme geçişinde kısa titreşim (Ayarlar > Görünüm > Titreşim'den
+      // kapatılabilir).
+      if (_tabController.indexIsChanging) {
+        if (SettingsService.tryGet()?.hapticFeedback.value ?? true) {
+          HapticFeedback.selectionClick();
+        }
+        return;
       }
+      _controller.onTabChanged(_tabController.index);
     });
 
     for (final entry in _scrollControllers.entries) {
@@ -100,11 +108,7 @@ class _MyHomePageState extends State<MyHomePage>
             icon: const Icon(Icons.cake_outlined),
             onPressed: () => Get.toNamed(AppRoutes.personEvents),
           ),
-          IconButton(
-            tooltip: 'Ayarlar',
-            icon: const Icon(Icons.settings_outlined),
-            onPressed: () => Get.toNamed(AppRoutes.settings),
-          ),
+          // Ayarlar artık alt gezinme çubuğundan (RootShellPage) açılıyor.
         ],
         bottom: TabBar(
           controller: _tabController,

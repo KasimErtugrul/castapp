@@ -11,6 +11,7 @@ import 'package:get/get.dart';
 
 import '../../../../app/routes/app_routes.dart';
 import '../../../../app/theme/theme_extensions.dart';
+import '../../../../app/settings/settings_service.dart';
 import '../../../controllers/trending_persons_controller.dart';
 import '../../trending_persons/widgets/trending_person_card.dart';
 
@@ -184,7 +185,7 @@ class _WindowToggle extends StatelessWidget {
     return GestureDetector(
       onTap: () => onSelect(window),
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
+        duration: appMotion(180),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
         decoration: BoxDecoration(
           color: isSelected ? context.scheme.primary : Colors.transparent,

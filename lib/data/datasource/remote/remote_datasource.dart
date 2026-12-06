@@ -5,12 +5,14 @@ import 'dart:developer';
 import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../app/settings/settings_service.dart';
 import '../../../app/tmdb/tmdb_config.dart';
 import '../../models/common_title_model.dart';
 import '../../models/genre_movies_model.dart';
 import '../../models/movie_collection_detail_model.dart';
 import '../../models/movie_detail_all_lang_videos_model.dart';
 import '../../models/movie_detail_model.dart';
+import '../../models/multi_search_model.dart';
 import '../../models/person_detail_model.dart';
 import '../../models/person_list_model.dart';
 import '../../models/person_search_model.dart';
@@ -86,6 +88,13 @@ abstract class RemoteDatasource {
     String timeWindow,
     int page,
   );
+
+  /// TMDB /search/multi: film + dizi + kişi karışık arama, sayfa sayfa.
+  Future<MultiSearchModel> searchMulti(
+    String query,
+    int page, {
+    bool includeAdult = false,
+  });
 }
 
 class RemoteDatasourceImpl extends RemoteDatasource {
@@ -420,7 +429,9 @@ class RemoteDatasourceImpl extends RemoteDatasource {
         'search_people',
         params: {'p_query': q, 'p_limit': limit.clamp(1, 50)},
       );
-      log('searchPeople response: $response');
+      if (SettingsService.tryGet()?.debugLogging.value ?? false) {
+        log('searchPeople response: $response');
+      }
       return (response as List<dynamic>? ?? [])
           .map(
             (item) => PersonSearchModel.fromJson(
@@ -586,6 +597,61 @@ class RemoteDatasourceImpl extends RemoteDatasource {
   }
 
   @override
+  Future<MultiSearchModel> searchMulti(
+    String query,
+    int page, {
+    bool includeAdult = false,
+  }) async {
+    try {
+      final trimmed = query.trim();
+      if (trimmed.isEmpty) {
+        return const MultiSearchModel(
+          page: 1,
+          results: [],
+          totalPages: 0,
+          totalResults: 0,
+        );
+      }
+
+      final uri = Uri.parse('${TmdbConfig.baseUrl}/search/multi')
+          .replace(
+            queryParameters: {
+              'query': trimmed,
+              'include_adult': includeAdult ? 'true' : 'false',
+              'language': TmdbConfig.language,
+              'page': '$page',
+            },
+          );
+
+      final res = await _http
+          .get(
+            uri,
+            headers: {
+              'Authorization': 'Bearer ${TmdbConfig.readAccessToken}',
+              'accept': 'application/json',
+            },
+          )
+          .timeout(_requestTimeout);
+
+      if (res.statusCode != 200) {
+        throw Exception(
+          'TMDB multi search request failed: HTTP ${res.statusCode}',
+        );
+      }
+
+      return MultiSearchModel.fromJson(
+        Map<String, dynamic>.from(
+          jsonDecode(utf8.decode(res.bodyBytes)) as Map,
+        ),
+      );
+    } catch (e, stackTrace) {
+      throw Exception(
+        'Failed to fetch multi search: $e Stack trace: $stackTrace',
+      );
+    }
+  }
+
+  @override
   Future<List<CommonTitleModel>> findCommonTitles(
     List<int> personIds, {
     int limit = 50,
@@ -653,7 +719,9 @@ class RemoteDatasourceImpl extends RemoteDatasource {
       }
       _commonCache[cacheKey] = items;
 
-      log('findCommonTitles response: ${items.length} movies');
+      if (SettingsService.tryGet()?.debugLogging.value ?? false) {
+        log('findCommonTitles response: ${items.length} movies');
+      }
       return items.take(safeLimit).toList();
     } catch (e, stackTrace) {
       throw Exception(

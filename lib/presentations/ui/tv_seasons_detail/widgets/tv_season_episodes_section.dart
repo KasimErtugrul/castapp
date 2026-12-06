@@ -8,6 +8,7 @@ import 'package:get/get.dart';
 
 import '../../../../app/routes/app_routes.dart';
 import '../../../../app/theme/theme_extensions.dart';
+import '../../../../app/settings/settings_service.dart';
 import '../../../../data/models/tv_season_detail_model.dart';
 import '../../common/tmdb_image.dart';
 import '../../movie_detail/movie_detail_helpers.dart';
@@ -256,7 +257,7 @@ class _EpisodeCardState extends State<_EpisodeCard> {
               if (hasOverview || guests.isNotEmpty) ...[
                 const SizedBox(height: 10),
                 AnimatedCrossFade(
-                  duration: const Duration(milliseconds: 180),
+                  duration: appMotion(180),
                   crossFadeState: _expanded
                       ? CrossFadeState.showSecond
                       : CrossFadeState.showFirst,

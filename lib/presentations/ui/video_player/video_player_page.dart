@@ -14,6 +14,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:youtube_player_iframe/youtube_player_iframe.dart';
 
+import '../../../app/settings/settings_service.dart';
 import '../../../app/theme/theme_extensions.dart';
 import '../../../app/utils/page_history_service.dart';
 import '../../../data/models/movie_detail_model.dart';
@@ -92,15 +93,18 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
   }
 
   YoutubePlayerController _createController(String videoId) {
+    // Oynatıcı davranışı ayarlardan okunur: otomatik oynatma, altyazı ve
+    // sessiz başlatma tercihi. Ayar servisi yoksa varsayılanlar kullanılır.
+    final settings = SettingsService.tryGet();
     return YoutubePlayerController.fromVideoId(
       videoId: videoId,
-      autoPlay: true,
-      params: const YoutubePlayerParams(
+      autoPlay: settings?.videoAutoplay.value ?? true,
+      params: YoutubePlayerParams(
         showControls: true,
         showFullscreenButton: true,
-        enableCaption: false,
+        enableCaption: settings?.videoCaptions.value ?? false,
         playsInline: true,
-        mute: false,
+        mute: settings?.videoStartMuted.value ?? false,
       ),
     );
   }

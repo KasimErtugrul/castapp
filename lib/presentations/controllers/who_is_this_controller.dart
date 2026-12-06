@@ -16,6 +16,7 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../app/settings/settings_service.dart';
 import '../../app/utils/quiz_answer_matcher.dart';
 import '../../data/datasource/remote/quiz_service.dart';
 import '../../data/models/quiz_models.dart';
@@ -59,8 +60,19 @@ class WhoIsThisController extends GetxController {
   final QuizService _service;
   final Random _rng = Random();
 
-  static const int roundSize = 10;
+  /// Tur başına soru sayısı: Ayarlar > Oyun > "Tur soru sayısı".
+  /// Ayar servisi yoksa 10 kullanılır.
+  int get roundSize =>
+      SettingsService.tryGet()?.quizRoundSize.value ?? 10;
+
   static const int maxHints = 3;
+
+  /// İpuçları açık mı? Ayarlar > Oyun > "İpuçları".
+  bool get hintsEnabled =>
+      SettingsService.tryGet()?.quizHintsEnabled.value ?? true;
+
+  /// Etkin ipucu hakkı: ipuçları kapalıysa 0.
+  int get effectiveMaxHints => hintsEnabled ? maxHints : 0;
 
   /// Her ipucu temel puandan %25 götürür; en az %25'i kalır.
   static const double hintPenalty = 0.25;
@@ -122,7 +134,8 @@ class WhoIsThisController extends GetxController {
       questions.isEmpty ? 0 : correctCount / questions.length;
 
   bool get canUseHint =>
-      answerState.value == AnswerState.pending && hintsUsed.value < maxHints;
+      answerState.value == AnswerState.pending &&
+      hintsUsed.value < effectiveMaxHints;
 
   /// Şu an bir sonraki doğru cevabın değeri (ipucu kullanıldıkça düşer).
   int get currentWorth =>
@@ -258,7 +271,26 @@ class WhoIsThisController extends GetxController {
     if (hintsUsed.value == 2 && q.isMultipleChoice) {
       _eliminateOneWrongOption(q);
     }
-    HapticFeedback.selectionClick();
+    _hapticSelection();
+  }
+
+  /// Ayarlar > Görünüm > "Titreşim geri bildirimi" kapalıysa sessiz.
+  void _hapticSelection() {
+    if (SettingsService.tryGet()?.hapticFeedback.value ?? true) {
+      HapticFeedback.selectionClick();
+    }
+  }
+
+  void _hapticLight() {
+    if (SettingsService.tryGet()?.hapticFeedback.value ?? true) {
+      HapticFeedback.lightImpact();
+    }
+  }
+
+  void _hapticMedium() {
+    if (SettingsService.tryGet()?.hapticFeedback.value ?? true) {
+      HapticFeedback.mediumImpact();
+    }
   }
 
   void _eliminateOneWrongOption(QuizQuestion q) {
@@ -309,10 +341,10 @@ class WhoIsThisController extends GetxController {
       score.value += points;
       streak.value += 1;
       if (streak.value > bestStreak.value) bestStreak.value = streak.value;
-      HapticFeedback.lightImpact();
+      _hapticLight();
     } else {
       streak.value = 0;
-      HapticFeedback.mediumImpact();
+      _hapticMedium();
     }
 
     lastPoints.value = points;

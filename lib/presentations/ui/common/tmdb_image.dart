@@ -2,15 +2,19 @@
 // Tüm uygulamada kullanılan TMDB görsel widget'ı ve URL yardımcısı.
 import 'package:flutter/material.dart';
 
+import '../../../app/settings/settings_service.dart';
 import '../../../app/theme/theme_extensions.dart';
 
 const String tmdbImageBase = 'https://image.tmdb.org/t/p';
 
 /// TMDB görsel yolunu tam URL'e çevirir. Boş/null yolda null döner.
+/// Boyut, ayarlardaki görsel kalitesi tercihine göre uyarlanır
+/// (Düşük: iki adet küçük boyut, Yüksek: iki adet büyük boyut).
 String? tmdbImageUrl(String? path, {String size = 'w500'}) {
   if (path == null || path.trim().isEmpty) return null;
   final clean = path.startsWith('/') ? path : '/$path';
-  return '$tmdbImageBase/$size$clean';
+  final adjusted = SettingsService.adjustImageSize(size);
+  return '$tmdbImageBase/$adjusted$clean';
 }
 
 /// TMDB görseli yükleyen, hata ve yükleme durumunda placeholder gösteren widget.
@@ -40,8 +44,9 @@ class TmdbImage extends StatelessWidget {
     if (p == null || p.isEmpty) return placeholder;
 
     final formattedPath = p.startsWith('/') ? p : '/$p';
+    final adjustedSize = SettingsService.adjustImageSize(size);
     return Image.network(
-      '$tmdbImageBase/$size$formattedPath',
+      '$tmdbImageBase/$adjustedSize$formattedPath',
       fit: fit,
       width: double.infinity,
       height: double.infinity,

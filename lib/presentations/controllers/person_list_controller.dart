@@ -4,6 +4,7 @@ import 'dart:developer';
 
 import 'package:get/get.dart';
 
+import '../../app/settings/settings_service.dart';
 import '../../data/datasource/remote/remote_datasource.dart';
 import '../../data/models/person_list_model.dart';
 import '../../domain/repository/person_list_repository.dart';
@@ -64,6 +65,23 @@ class PersonListController extends GetxController {
   /// Model'deki kişi id alanı farklı adlandırıldıysa sadece burayı değiştirin.
   static int _idOf(PersonListModel p) => p.personId;
 
+  /// Sekme adları (ayar servisindeki 'yerli' | 'yabanci' | 'karisik'
+  /// değerleriyle aynı).
+  static const List<String> tabNames = ['yerli', 'yabanci', 'karisik'];
+
+  /// Ayar anahtarındaki sekme adını PersonLocalization'a çevirir.
+  static PersonLocalization tabFromName(String name) {
+    final index = tabNames.indexOf(name);
+    if (index == -1) return PersonLocalization.yerli;
+    return tabLocalizations[index];
+  }
+
+  /// Sekmenin ayar anahtarına yazılacak adı.
+  static String tabNameAt(int index) {
+    if (index < 0 || index >= tabNames.length) return 'yerli';
+    return tabNames[index];
+  }
+
   TabFeedState stateFor(PersonLocalization localization) {
     return _tabStates[localization]!;
   }
@@ -87,6 +105,11 @@ class PersonListController extends GetxController {
 
     if (argPageSize is int && argPageSize > 0) {
       pageSize = argPageSize;
+    } else {
+      // Ayarlar > Ana Sayfa > "Sayfa başına kişi sayısı" tercihi.
+      // Geçerli sayfa boyutuyla açık olan liste yeniden başlatılmadan
+      // değişmez; yeni oturumda uygulanır.
+      pageSize = SettingsService.tryGet()?.homePageSize.value ?? 10;
     }
 
     if (argLocalization is PersonLocalization) {
@@ -102,7 +125,14 @@ class PersonListController extends GetxController {
         ),
       );
     } else {
-      // Varsayılan olarak ilk sekme (Yerli) yüklenir
+      // Başlangıç sekmesi: "son sekmeyi hatırla" açıksa kayıtlı sekme,
+      // kapalıysa "varsayılan sekme" tercihi.
+      final settings = SettingsService.tryGet();
+      final remembered = settings?.rememberHomeTab.value ?? false;
+      final tabName = remembered && (settings?.savedHomeTab.value ?? '').isNotEmpty
+          ? settings!.savedHomeTab.value
+          : (settings?.homeTabDefault.value ?? 'yerli');
+      selectedTabIndex.value = tabLocalizations.indexOf(tabFromName(tabName));
       unawaited(ensureTabLoaded(selectedTabIndex.value));
     }
   }
@@ -117,6 +147,13 @@ class PersonListController extends GetxController {
   void onTabChanged(int index) {
     if (index < 0 || index >= tabLocalizations.length) return;
     selectedTabIndex.value = index;
+
+    // "Son sekmeyi hatırla" açıksa seçimi kalıcılaştır.
+    final settings = SettingsService.tryGet();
+    if (settings != null && settings.rememberHomeTab.value) {
+      unawaited(settings.setSavedHomeTab(tabNameAt(index)));
+    }
+
     unawaited(ensureTabLoaded(index));
   }
 
@@ -283,7 +320,11 @@ class PersonListController extends GetxController {
 
   /// Bir kart ekranda/ekrana yakın oluşturulduğunda çağrılır (ucuz ve idempotent).
   /// Id'ler biriktirilir, 2 sn sonra tek seferde sunucuya gönderilir.
+  /// Ayarlar > Gizlilik > "Görüldü bildirimi" kapalıysa hiçbir kayıt
+  /// biriktirilmez ve sunucuya hiçbir şey gönderilmez.
   void onPersonShown(int personId) {
+    if (!(SettingsService.tryGet()?.markSeenEnabled.value ?? true)) return;
+
     final today = _utcDay();
     if (today != _seenDay) {
       // Gün değişti: yeni gün için kayıtlar yeniden gönderilebilir.

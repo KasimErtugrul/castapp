@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../../app/theme/theme_extensions.dart';
+import '../../../../app/settings/settings_service.dart';
 import '../../../../data/models/quiz_models.dart';
 import '../../../controllers/who_is_this_controller.dart';
 import '../../common/tmdb_image.dart';
@@ -49,7 +50,7 @@ class QuestionView extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   AnimatedSize(
-                    duration: const Duration(milliseconds: 220),
+                    duration: appMotion(220),
                     alignment: Alignment.topCenter,
                     child: answered
                         ? _RevealCard(
@@ -707,7 +708,7 @@ class _BottomBar extends StatelessWidget {
 
   Widget _hintRow(BuildContext context) {
     final used = controller.hintsUsed.value;
-    final left = WhoIsThisController.maxHints - used;
+    final left = controller.effectiveMaxHints - used;
     final penaltyPct = (WhoIsThisController.hintPenalty * 100).round();
 
     return Row(
@@ -717,7 +718,9 @@ class _BottomBar extends StatelessWidget {
             onPressed: left > 0 ? controller.useHint : null,
             icon: const Icon(Icons.lightbulb_outline_rounded),
             label: Text(
-              left > 0
+              !controller.hintsEnabled
+                  ? 'İpuçları kapalı (Ayarlar > Oyun)'
+                  : left > 0
                   ? 'İpucu ($left) · -%$penaltyPct puan'
                   : 'İpuçları bitti',
             ),

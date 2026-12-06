@@ -11,6 +11,7 @@ import 'dart:async';
 
 import 'package:get/get.dart';
 
+import '../../app/settings/settings_service.dart';
 import '../../data/models/trending_person_model.dart';
 import '../../domain/repository/person_list_repository.dart';
 
@@ -29,8 +30,11 @@ class TrendingPersonsController extends GetxController {
           ? 'Haftanın Trend Oyuncuları'
           : 'Günün Trend Oyuncuları';
 
-  /// Şu an seçili pencere ("day" | "week"). Varsayılan: günlük.
-  final RxString timeWindow = windowDay.obs;
+  /// Şu an seçili pencere ("day" | "week"). Başlangıç değeri Ayarlar >
+  /// Ana Sayfa > "Trend penceresi" tercihiyle belirlenir (Günlük/Haftalık).
+  late final RxString timeWindow = RxString(
+    SettingsService.tryGet()?.trendingWindow.value ?? windowDay,
+  );
 
   /// Görüntülenen kişi listesi (seçili pencerenin 1. sayfası).
   final RxList<TrendingPerson> persons = <TrendingPerson>[].obs;
