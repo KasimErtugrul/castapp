@@ -12,6 +12,7 @@ import '../../presentations/ui/movie_collection/movie_collection_page.dart';
 import '../../presentations/ui/movie_detail/movie_detail_page.dart';
 import '../../presentations/ui/person_detail/person_detail_page.dart';
 import '../../presentations/ui/person_events/person_events_page.dart';
+import '../../presentations/ui/settings/settings_page.dart';
 import '../../presentations/ui/tv_episode_detail/tv_episode_detail_page.dart';
 import '../../presentations/ui/tv_seasons_detail/tv_season_detail_page.dart';
 import '../../presentations/ui/tv_series_detail/tv_series_detail_page.dart';
@@ -33,6 +34,7 @@ class AppPages {
 
   static final routes = [
     GetPage(name: AppRoutes.home, page: () => const MyHomePage()),
+    GetPage(name: AppRoutes.settings, page: () => const SettingsPage()),
     GetPage(
       name: AppRoutes.personDetail,
       page: () => PersonDetailPage(

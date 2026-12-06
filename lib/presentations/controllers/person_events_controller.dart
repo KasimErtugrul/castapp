@@ -3,6 +3,7 @@
 // çeker; bugünün olayları ile ayın gün gün zaman haritasını üretir.
 import 'package:get/get.dart';
 
+import '../../app/settings/settings_service.dart';
 import '../../data/datasource/remote/person_events_service.dart';
 import '../../data/models/person_month_event_model.dart';
 
@@ -40,6 +41,12 @@ class PersonEventsController extends GetxController {
 
   /// Seçili filtre (varsayılan: tüm olaylar).
   final selectedFilter = PersonEventFilter.tumu.obs;
+
+  @override
+  void onInit() {
+    super.onInit();
+    _loadSavedFilter();
+  }
 
   /// Seçili filtreye uyan olay mı?
   bool _matchesFilter(PersonMonthEventModel e, PersonEventFilter filter) {
@@ -106,6 +113,23 @@ class PersonEventsController extends GetxController {
   void setFilter(PersonEventFilter filter) {
     if (selectedFilter.value == filter) return;
     selectedFilter.value = filter;
+
+    // "Filtre tercihini hatırla" açıksa seçimi kalıcıya yaz.
+    final settings = SettingsService.tryGet();
+    if (settings != null && settings.rememberEventFilter.value) {
+      settings.setSavedEventFilter(filter.name);
+    }
+  }
+
+  /// Kayıtlı filtre tercihini uygular ("Filtre tercihini hatırla" açıksa).
+  void _loadSavedFilter() {
+    final settings = SettingsService.tryGet();
+    if (settings == null || !settings.rememberEventFilter.value) return;
+    final restored = PersonEventFilter.values.firstWhere(
+      (f) => f.name == settings.savedEventFilter.value,
+      orElse: () => PersonEventFilter.tumu,
+    );
+    selectedFilter.value = restored;
   }
 
   Future<void> fetchEvents() async {

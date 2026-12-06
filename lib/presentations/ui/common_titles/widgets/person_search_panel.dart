@@ -41,15 +41,20 @@ class PersonSearchPanel extends StatelessWidget {
             decoration: InputDecoration(
               hintText: 'İsim yazın (ör. Cem Yılmaz, Haluk Bilginer...)',
               prefixIcon: const Icon(Icons.search),
-              suffixIcon: controller.searchQuery.value.isNotEmpty
-                  ? IconButton(
-                      icon: const Icon(Icons.close),
-                      onPressed: () {
-                        searchController.clear();
-                        controller.clearSearch();
-                      },
-                    )
-                  : null,
+              // searchQuery Obx içinde okunmalı: aksi halde ✕ butonu
+              // metin girildikten sonra görünmez.
+              suffixIcon: Obx(() {
+                if (controller.searchQuery.value.isEmpty) {
+                  return const SizedBox.shrink();
+                }
+                return IconButton(
+                  icon: const Icon(Icons.close),
+                  onPressed: () {
+                    searchController.clear();
+                    controller.clearSearch();
+                  },
+                );
+              }),
               isDense: true,
               border: const OutlineInputBorder(),
             ),
@@ -97,10 +102,7 @@ class PersonSearchPanel extends StatelessWidget {
       children: [
         const Text(
           'Kişi Ara ve Seç',
-          style: TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.w700,
-          ),
+          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
         ),
         const Spacer(),
         Obx(
@@ -120,10 +122,13 @@ class PersonSearchPanel extends StatelessWidget {
   }
 
   Widget _buildSearchResults(BuildContext context) {
-    final query = controller.searchQuery.value;
-    if (query.isEmpty) return const SizedBox.shrink();
-
+    // query'nin okunması da Obx İÇİNDE olmalı; aksi halde isim yazınca
+    // sonuç listesi (kişi önerileri) hiç görünmez — searchQuery'yi
+    // dinleyen reaktif bir yapı olmadığından panel yeniden çizilmez.
     return Obx(() {
+      final query = controller.searchQuery.value;
+      if (query.isEmpty) return const SizedBox.shrink();
+
       final searchResults = controller.searchResults;
       final isSearching = controller.isSearchingPeople.value;
       final searchErr = controller.searchError.value;
@@ -157,10 +162,7 @@ class PersonSearchPanel extends StatelessWidget {
           padding: const EdgeInsets.only(top: 8),
           child: Text(
             searchErr,
-            style: TextStyle(
-              fontSize: 13,
-              color: context.scheme.error,
-            ),
+            style: TextStyle(fontSize: 13, color: context.scheme.error),
           ),
         );
       }
@@ -218,9 +220,7 @@ class PersonSearchPanel extends StatelessWidget {
                         )
                       : null,
                   trailing: Icon(
-                    checked
-                        ? Icons.check_circle
-                        : Icons.add_circle_outline,
+                    checked ? Icons.check_circle : Icons.add_circle_outline,
                     color: checked
                         ? Theme.of(context).colorScheme.primary
                         : context.scheme.onSurfaceVariant,

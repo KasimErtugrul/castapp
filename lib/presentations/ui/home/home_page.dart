@@ -100,6 +100,11 @@ class _MyHomePageState extends State<MyHomePage>
             icon: const Icon(Icons.cake_outlined),
             onPressed: () => Get.toNamed(AppRoutes.personEvents),
           ),
+          IconButton(
+            tooltip: 'Ayarlar',
+            icon: const Icon(Icons.settings_outlined),
+            onPressed: () => Get.toNamed(AppRoutes.settings),
+          ),
         ],
         bottom: TabBar(
           controller: _tabController,

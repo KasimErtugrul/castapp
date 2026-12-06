@@ -7,6 +7,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app/bindings/person_list_bindings.dart';
 import 'app/routes/app_pages.dart';
+import 'app/settings/settings_service.dart';
 import 'app/theme/app_theme.dart';
 import 'app/theme/theme_controller.dart';
 import 'app/utils/page_history_service.dart';
@@ -23,6 +24,10 @@ void main() async {
 
   // Kullanıcının kayıtlı tema tercihini (Sistem / Açık / Koyu) yükle.
 final themeController = await ThemeController.init();
+
+// Ayarlar servisi: tüm tercihler Rx + shared_preferences kalıcılığıyla
+// buradan tüm uygulamaya açılır.
+await SettingsService.init();
 
 // "Açık Sayfalar" (recents) servisi: Navigator stack'ini izler.
 final pageHistoryService = Get.put(PageHistoryService(), permanent: true);

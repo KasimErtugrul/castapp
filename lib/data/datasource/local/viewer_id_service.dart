@@ -30,6 +30,15 @@ class ViewerIdService {
     return id;
   }
 
+  /// Ayarlar sayfasından çağrılır: mevcut kimliği siler ve yenisini
+  /// üretip döner ("görülen kişiler" geçmişi yeni kimlikle başlar).
+  Future<String> reset() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_prefsKey);
+    _cached = null;
+    return getViewerId();
+  }
+
   // 32 karakterlik hex (sunucu limiti: 100 karakter)
   String _generate() {
     final random = Random.secure();

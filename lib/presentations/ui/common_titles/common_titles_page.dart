@@ -158,6 +158,18 @@ class _CommonTitlesPageState extends State<CommonTitlesPage> {
                 ),
               )
             else ...[
+              // Otomatik arama ayardan kapalıysa bekleyen değişikliği
+              // kullanıcı elle tetikler.
+              if (_controller.hasPendingChanges.value &&
+                  !_controller.autoFindEnabled)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: FilledButton.icon(
+                    onPressed: _controller.findCommonTitles,
+                    icon: const Icon(Icons.search),
+                    label: const Text('Ortak Filmleri Ara'),
+                  ),
+                ),
               if (results.isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 10),

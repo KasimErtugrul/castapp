@@ -398,4 +398,25 @@ class WhoIsThisController extends GetxController {
       // Yazılamazsa oturum boyunca bellekte kalır.
     }
   }
+
+  /// Ayarlar sayfasından çağrılır: tüm seviyelerin rekorlarını
+  /// (bellek + kalıcı depo) sıfırlar. Başarıyla silinen anahtar sayısı.
+  Future<int> resetBestScores() async {
+    bestScores.clear();
+    var removed = 0;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final keys = prefs
+          .getKeys()
+          .where((k) => k.startsWith(_prefsBestPrefix))
+          .toList();
+      for (final k in keys) {
+        await prefs.remove(k);
+        removed++;
+      }
+    } catch (_) {
+      // Silinemezse bellek yine de sıfırlanır.
+    }
+    return removed;
+  }
 }

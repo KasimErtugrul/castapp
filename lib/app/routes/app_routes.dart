@@ -14,4 +14,5 @@ class AppRoutes {
   static const String videoPlayer = '/videoPlayer';
   static const String whoIsThis = '/whoIsThis';
   static const String personEvents = '/personEvents';
+  static const String settings = '/settings';
 }
