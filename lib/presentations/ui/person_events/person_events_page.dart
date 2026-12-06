@@ -96,18 +96,24 @@ class _PersonEventsPageState extends State<PersonEventsPage> {
   }
 
   Widget _buildBody(BuildContext context) {
-    final todayBirthdays = _controller.todayBirthdays;
-    final todayDeaths = _controller.todayDeathAnniversaries;
-    final timeline = _controller.monthTimeline;
+    // build zaten Obx içinde çağrıldığı için selectedFilter okuması
+    // reaktiftir: filtre değişince gövde yeniden kurulur.
+    final filter = _controller.selectedFilter.value;
+    final todayBirthdays = _controller.todayBirthdays(filter: filter);
+    final todayDeaths = _controller.todayDeathAnniversaries(filter: filter);
+    final timeline = _controller.monthTimeline(filter: filter);
     final monthName = monthsTr[DateTime.now().month - 1];
 
-    if (todayBirthdays.isEmpty && todayDeaths.isEmpty && timeline.isEmpty) {
+    if (_controller.isFilterEmpty(filter)) {
       return ListView(
         children: [
-          const SizedBox(height: 160),
+          _buildFilterChips(context),
+          const SizedBox(height: 140),
           Center(
             child: Text(
-              'Bu ay için kayıtlı olay bulunamadı.',
+              filter == PersonEventFilter.tumu
+                  ? 'Bu ay için kayıtlı olay bulunamadı.'
+                  : 'Bu filtrede gösterilecek olay yok.',
               style: TextStyle(color: context.scheme.outline),
             ),
           ),
@@ -118,30 +124,38 @@ class _PersonEventsPageState extends State<PersonEventsPage> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
       children: [
-        _SectionHeader(
-          icon: Icons.cake_outlined,
-          title: 'Bugün Doğanlar',
-          count: todayBirthdays.length,
-          color: context.appColors.infoFg,
-        ),
-        if (todayBirthdays.isEmpty)
-          _EmptyLine(text: 'Bugün doğan kimse yok.')
-        else
-          for (final event in todayBirthdays)
-            _PersonEventCard(event: event),
-        const SizedBox(height: 20),
-        _SectionHeader(
-          icon: Icons.local_florist_outlined,
-          title: 'Bugün Ölüm Yıldönümü',
-          count: todayDeaths.length,
-          color: context.appColors.accentFg,
-        ),
-        if (todayDeaths.isEmpty)
-          _EmptyLine(text: 'Bugün ölüm yıldönümü olan kimse yok.')
-        else
-          for (final event in todayDeaths)
-            _PersonEventCard(event: event),
-        const SizedBox(height: 24),
+        // ---- Filtre çipleri ----
+        _buildFilterChips(context),
+        // "Tümü" filtresinde her iki bugün bölümü de gösterilir;
+        // tek tür seçiliyken yalnız o türün bölümü gelir.
+        if (filter != PersonEventFilter.olumYildonumleri) ...[
+          _SectionHeader(
+            icon: Icons.cake_outlined,
+            title: 'Bugün Doğanlar',
+            count: todayBirthdays.length,
+            color: context.appColors.infoFg,
+          ),
+          if (todayBirthdays.isEmpty)
+            _EmptyLine(text: 'Bugün doğan kimse yok.')
+          else
+            for (final event in todayBirthdays)
+              _PersonEventCard(event: event),
+          const SizedBox(height: 20),
+        ],
+        if (filter != PersonEventFilter.dogumGunleri) ...[
+          _SectionHeader(
+            icon: Icons.local_florist_outlined,
+            title: 'Bugün Ölüm Yıldönümü',
+            count: todayDeaths.length,
+            color: context.appColors.accentFg,
+          ),
+          if (todayDeaths.isEmpty)
+            _EmptyLine(text: 'Bugün ölüm yıldönümü olan kimse yok.')
+          else
+            for (final event in todayDeaths)
+              _PersonEventCard(event: event),
+          const SizedBox(height: 24),
+        ],
         // ---- Bu ayın zaman haritası ----
         Row(
           children: [
@@ -161,7 +175,7 @@ class _PersonEventsPageState extends State<PersonEventsPage> {
         ),
         const SizedBox(height: 14),
         if (timeline.isEmpty)
-          _EmptyLine(text: 'Bu ay için kayıtlı olay yok.')
+          _EmptyLine(text: 'Bu filtrede zaman haritası boş.')
         else
           for (final group in timeline)
             _TimelineDayGroup(
@@ -169,6 +183,40 @@ class _PersonEventsPageState extends State<PersonEventsPage> {
               isCurrentMonth: true,
             ),
       ],
+    );
+  }
+
+  /// Tümü / Doğum Günleri / Ölüm Yıldönümleri seçim çipleri.
+  Widget _buildFilterChips(BuildContext context) {
+    return SizedBox(
+      height: 40,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        shrinkWrap: true,
+        itemCount: PersonEventFilter.values.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 8),
+        itemBuilder: (context, index) {
+          final value = PersonEventFilter.values[index];
+          final selected = _controller.selectedFilter.value == value;
+
+          return FilterChip(
+            selected: selected,
+            label: Text(value.label),
+            avatar: Icon(
+              switch (value) {
+                PersonEventFilter.tumu => Icons.event_note_outlined,
+                PersonEventFilter.dogumGunleri => Icons.cake_outlined,
+                PersonEventFilter.olumYildonumleri =>
+                  Icons.local_florist_outlined,
+              },
+              size: 16,
+              color: selected ? null : context.scheme.onSurfaceVariant,
+            ),
+            showCheckmark: false,
+            onSelected: (_) => _controller.setFilter(value),
+          );
+        },
+      ),
     );
   }
 }
@@ -345,7 +393,11 @@ class _PersonEventCard extends StatelessWidget {
       if (years == null) return 'Doğum günü';
       return event.isAlive ? '$years yaşında' : '$years yaşında olurdu';
     }
-    return years == null ? 'Ölüm yıldönümü' : '$years. yıldönümü';
+    // Bu yıl içinde vefat edenlerde view'daki yıl dönümü sayısı 0 çıkar;
+    // "0. yıldönümü" anlamsız olduğundan vefat bilgisi gösterilir.
+    // (Bu kart yalnızca bugünün olayları için kullanılır.)
+    if (years == null || years <= 0) return 'Bugün vefat etti';
+    return '$years. yıldönümü';
   }
 }
 
@@ -536,6 +588,11 @@ class _TimelineEventRow extends StatelessWidget {
       if (years == null) return 'Doğum günü';
       return event.isAlive ? '$years yaşına giriyor' : '$years yaşında olurdu';
     }
-    return years == null ? 'Ölüm yıldönümü' : '$years. ölüm yıldönümü';
+    // Bu yıl içinde vefat edenlerde yıl dönümü sayısı 0 çıkar;
+    // "0. ölüm yıldönümü" yerine vefat bilgisi gösterilir.
+    if (years == null || years <= 0) {
+      return event.isToday ? 'Bugün vefat etti' : 'Bu ay vefat etti';
+    }
+    return '$years. ölüm yıldönümü';
   }
 }

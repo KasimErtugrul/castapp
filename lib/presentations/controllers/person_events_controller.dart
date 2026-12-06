@@ -17,6 +17,17 @@ class PersonEventDayGroup {
       events.any((e) => e.isToday);
 }
 
+/// Sayfa filtresi: hangi olay türlerinin gösterileceği.
+enum PersonEventFilter {
+  tumu('Tümü'),
+  dogumGunleri('Doğum Günleri'),
+  olumYildonumleri('Ölüm Yıldönümleri');
+
+  const PersonEventFilter(this.label);
+
+  final String label;
+}
+
 class PersonEventsController extends GetxController {
   PersonEventsController({PersonEventsService? service})
     : _service = service ?? PersonEventsService();
@@ -27,21 +38,45 @@ class PersonEventsController extends GetxController {
   final errorMessage = ''.obs;
   final events = <PersonMonthEventModel>[].obs;
 
-  /// Bugün doğanlar (ölüm yıldönümü olmayan).
-  List<PersonMonthEventModel> get todayBirthdays => events
-      .where((e) => e.isBirthday && e.isToday)
-      .toList();
+  /// Seçili filtre (varsayılan: tüm olaylar).
+  final selectedFilter = PersonEventFilter.tumu.obs;
 
-  /// Bugün ölüm yıldönümü olanlar.
-  List<PersonMonthEventModel> get todayDeathAnniversaries => events
-      .where((e) => e.isDeathAnniversary && e.isToday)
-      .toList();
+  /// Seçili filtreye uyan olay mı?
+  bool _matchesFilter(PersonMonthEventModel e, PersonEventFilter filter) {
+    switch (filter) {
+      case PersonEventFilter.tumu:
+        return true;
+      case PersonEventFilter.dogumGunleri:
+        return e.isBirthday;
+      case PersonEventFilter.olumYildonumleri:
+        return e.isDeathAnniversary;
+    }
+  }
+
+  /// Filtreye göre bugün doğanlar (filtre ölüm yıldönümüyse boş).
+  List<PersonMonthEventModel> todayBirthdays({PersonEventFilter? filter}) {
+    final f = filter ?? selectedFilter.value;
+    if (f == PersonEventFilter.olumYildonumleri) return const [];
+    return events.where((e) => e.isBirthday && e.isToday).toList();
+  }
+
+  /// Filtreye göre bugün ölüm yıldönümü olanlar (filtre doğum günüyse boş).
+  List<PersonMonthEventModel> todayDeathAnniversaries(
+    {PersonEventFilter? filter}
+  ) {
+    final f = filter ?? selectedFilter.value;
+    if (f == PersonEventFilter.dogumGunleri) return const [];
+    return events.where((e) => e.isDeathAnniversary && e.isToday).toList();
+  }
 
   /// Ayın zaman haritası: event_day'e göre artan, gün içinde
-  /// popülerliğe göre azalan gruplar.
-  List<PersonEventDayGroup> get monthTimeline {
+  /// popülerliğe göre azalan gruplar. [filter] verilmezse seçili
+  /// filtre uygulanır; filtre sonrası boşalan gün grupları atılır.
+  List<PersonEventDayGroup> monthTimeline({PersonEventFilter? filter}) {
+    final f = filter ?? selectedFilter.value;
     final byDay = <int, List<PersonMonthEventModel>>{};
     for (final event in events) {
+      if (!_matchesFilter(event, f)) continue;
       final day = event.eventDay;
       if (day == null || day < 1 || day > 31) continue;
       byDay.putIfAbsent(day, () => <PersonMonthEventModel>[]).add(event);
@@ -58,6 +93,19 @@ class PersonEventsController extends GetxController {
         .toList()
       ..sort((a, b) => a.day.compareTo(b.day));
     return groups;
+  }
+
+  /// Filtre sonrası sayfada hiç olay kalıyor mu?
+  bool isFilterEmpty([PersonEventFilter? filter]) {
+    final f = filter ?? selectedFilter.value;
+    final tb = todayBirthdays(filter: f);
+    final td = todayDeathAnniversaries(filter: f);
+    return tb.isEmpty && td.isEmpty && monthTimeline(filter: f).isEmpty;
+  }
+
+  void setFilter(PersonEventFilter filter) {
+    if (selectedFilter.value == filter) return;
+    selectedFilter.value = filter;
   }
 
   Future<void> fetchEvents() async {

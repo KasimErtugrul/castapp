@@ -15,6 +15,7 @@ import 'widgets/about_tab.dart';
 import 'widgets/credits_tab.dart';
 import 'widgets/media_tab.dart';
 import 'widgets/profile_header.dart';
+import 'stats/person_stats_tab.dart';
 
 class PersonDetailPage extends StatefulWidget {
   const PersonDetailPage({super.key, required this.personId});
@@ -33,7 +34,7 @@ class _PersonDetailPageState extends State<PersonDetailPage>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 3, vsync: this);
+    _tabController = TabController(length: 4, vsync: this);
     _controller = Get.find<PersonDetailController>();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -231,6 +232,7 @@ class PersonDetailContent extends StatelessWidget {
                   const Tab(text: 'Hakkında'),
                   Tab(text: 'Yapımlar (${castCount + crewCount})'),
                   Tab(text: 'Medya ($mediaCount)'),
+                  const Tab(text: 'İstatistikler'),
                 ],
               ),
               context.scheme.surfaceContainerLowest,
@@ -252,6 +254,7 @@ class PersonDetailContent extends StatelessWidget {
             personName: _displayName,
             onRefresh: onRefresh,
           ),
+          PersonStatsTab(combinedCredits: detail.combinedCredits),
         ],
       ),
     );
