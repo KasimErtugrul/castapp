@@ -95,6 +95,11 @@ class _MyHomePageState extends State<MyHomePage>
             icon: const Icon(Icons.quiz_outlined),
             onPressed: () => Get.toNamed(AppRoutes.whoIsThis),
           ),
+          IconButton(
+            tooltip: 'Doğum Günleri & Ölüm Yıldönümleri',
+            icon: const Icon(Icons.cake_outlined),
+            onPressed: () => Get.toNamed(AppRoutes.personEvents),
+          ),
         ],
         bottom: TabBar(
           controller: _tabController,

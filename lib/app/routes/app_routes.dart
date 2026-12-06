@@ -13,4 +13,5 @@ class AppRoutes {
   static const String trendingPersons = '/trendingPersons';
   static const String videoPlayer = '/videoPlayer';
   static const String whoIsThis = '/whoIsThis';
+  static const String personEvents = '/personEvents';
 }

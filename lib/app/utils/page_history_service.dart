@@ -272,6 +272,8 @@ class PageHistoryService extends GetxService {
         return 'Tür Filmleri';
       case '/whoIsThis':
         return 'Film Oyunu';
+      case '/personEvents':
+        return 'Kişi Takvimi';
       case '/anonPage':
         return 'Galeri';
       default:
